@@ -1,4 +1,3 @@
-
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -50,9 +49,7 @@ abstract final class AppRouter {
 
         switch (session.status) {
           case SessionStatus.loading:
-            return location == AppRoutes.loading
-                ? null
-                : AppRoutes.loading;
+            return location == AppRoutes.loading ? null : AppRoutes.loading;
 
           case SessionStatus.error:
             return location == AppRoutes.sessionError
@@ -60,14 +57,10 @@ abstract final class AppRouter {
                 : AppRoutes.sessionError;
 
           case SessionStatus.unauthenticated:
-            return location == AppRoutes.login
-                ? null
-                : AppRoutes.login;
+            return location == AppRoutes.login ? null : AppRoutes.login;
 
           case SessionStatus.guest:
-            return location == AppRoutes.guest
-                ? null
-                : AppRoutes.guest;
+            return location == AppRoutes.guest ? null : AppRoutes.guest;
 
           case SessionStatus.authenticated:
             // Dopo il login apriamo il Pomodoro personale.
@@ -91,11 +84,8 @@ abstract final class AppRouter {
 
         GoRoute(
           path: AppRoutes.loading,
-          builder: (context, state) => const Scaffold(
-            body: Center(
-              child: CircularProgressIndicator(),
-            ),
-          ),
+          builder: (context, state) =>
+              const Scaffold(body: Center(child: CircularProgressIndicator())),
         ),
 
         GoRoute(
@@ -105,9 +95,7 @@ abstract final class AppRouter {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Text(
-                    'Impossibile verificare la sessione.',
-                  ),
+                  const Text('Impossibile verificare la sessione.'),
                   const SizedBox(height: 16),
                   FilledButton(
                     onPressed: session.initialize,
@@ -123,9 +111,8 @@ abstract final class AppRouter {
           path: AppRoutes.login,
           builder: (context, state) {
             return ChangeNotifierProvider(
-              create: (context) => LoginViewModel(
-                context.read<AuthRepository>(),
-              ),
+              create: (context) =>
+                  LoginViewModel(context.read<AuthRepository>()),
               child: const LoginScreen(),
             );
           },
@@ -134,8 +121,7 @@ abstract final class AppRouter {
         // Il Guest accede esclusivamente al Pomodoro locale.
         GoRoute(
           path: AppRoutes.guest,
-          builder: (context, state) =>
-              const GuestPomodoroScreen(),
+          builder: (context, state) => const GuestPomodoroScreen(),
         ),
 
         /*
@@ -145,9 +131,7 @@ abstract final class AppRouter {
          */
         StatefulShellRoute.indexedStack(
           builder: (context, state, navigationShell) {
-            return MainShell(
-              navigationShell: navigationShell,
-            );
+            return MainShell(navigationShell: navigationShell);
           },
 
           branches: [
@@ -158,12 +142,9 @@ abstract final class AppRouter {
                   path: AppRoutes.subjects,
                   builder: (context, state) {
                     return ChangeNotifierProvider(
-                      create: (context) =>
-                          SubjectsViewModel(
-                            SubjectsRepository(
-                              context.read<Dio>(),
-                            ),
-                          )..load(),
+                      create: (context) => SubjectsViewModel(
+                        SubjectsRepository(context.read<Dio>()),
+                      )..load(),
                       child: const SubjectsScreen(),
                     );
                   },
@@ -179,11 +160,8 @@ abstract final class AppRouter {
                   builder: (context, state) {
                     return ChangeNotifierProvider(
                       create: (context) =>
-                          GroupsViewModel(
-                            GroupsRepository(
-                              context.read<Dio>(),
-                            ),
-                          )..load(),
+                          GroupsViewModel(GroupsRepository(context.read<Dio>()))
+                            ..load(),
                       child: const GroupsScreen(),
                     );
                   },
@@ -198,12 +176,9 @@ abstract final class AppRouter {
                   path: AppRoutes.pomodoro,
                   builder: (context, state) {
                     return ChangeNotifierProvider(
-                      create: (context) =>
-                          PomodoroViewModel(
-                            PomodoroRepository(
-                              context.read<Dio>(),
-                            ),
-                          )..loadCurrentSession(),
+                      create: (context) => PomodoroViewModel(
+                        PomodoroRepository(context.read<Dio>()),
+                      )..loadCurrentSession(),
                       child: const PomodoroScreen(),
                     );
                   },
@@ -218,12 +193,9 @@ abstract final class AppRouter {
                   path: AppRoutes.profile,
                   builder: (context, state) {
                     return ChangeNotifierProvider(
-                      create: (context) =>
-                          ProfileViewModel(
-                            ProfileRepository(
-                              context.read<Dio>(),
-                            ),
-                          )..loadProfile(),
+                      create: (context) => ProfileViewModel(
+                        ProfileRepository(context.read<Dio>()),
+                      )..loadProfile(),
                       child: const ProfileScreen(),
                     );
                   },

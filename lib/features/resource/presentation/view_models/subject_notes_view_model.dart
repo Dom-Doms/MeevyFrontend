@@ -1,4 +1,3 @@
-
 import 'package:flutter/foundation.dart';
 
 import '../../data/models/personal_resource.dart';
@@ -8,7 +7,6 @@ import 'package:file_picker/file_picker.dart';
 
 import 'package:dio/dio.dart';
 
-
 /*
  * Distingue tre possibili risultati:
  *
@@ -16,15 +14,7 @@ import 'package:dio/dio.dart';
  * notDeleted: il documento è ancora presente.
  * unknown: non possiamo verificare l'esito.
  */
-enum ResourceDeletionStatus {
-  deleted,
-  notDeleted,
-  unknown,
-}
-
-
-
-
+enum ResourceDeletionStatus { deleted, notDeleted, unknown }
 
 /*
  * Gestisce gli appunti appartenenti a una materia.
@@ -42,15 +32,14 @@ class SubjectNotesViewModel extends ChangeNotifier {
   bool _isUploading = false;
   String? _uploadMessage;
 
-// Stato del download di un documento.
+  // Stato del download di un documento.
   bool _isDownloading = false;
   String? _downloadError;
 
   bool get isDownloading => _isDownloading;
   String? get downloadError => _downloadError;
 
-
-// Stato dell'eliminazione di un documento.
+  // Stato dell'eliminazione di un documento.
   bool _isDeleting = false;
   int? _deletingResourceId;
   String? _deleteMessage;
@@ -59,21 +48,15 @@ class SubjectNotesViewModel extends ChangeNotifier {
   int? get deletingResourceId => _deletingResourceId;
   String? get deleteMessage => _deleteMessage;
 
-
   //upload
   bool get isUploading => _isUploading;
   String? get uploadMessage => _uploadMessage;
 
-
   String? _errorMessage;
 
-  SubjectNotesViewModel(
-      this._repository,
-      this.subjectId,
-      );
+  SubjectNotesViewModel(this._repository, this.subjectId);
 
-  List<PersonalResource> get resources =>
-      List.unmodifiable(_resources);
+  List<PersonalResource> get resources => List.unmodifiable(_resources);
 
   bool get isLoading => _isLoading;
 
@@ -81,18 +64,14 @@ class SubjectNotesViewModel extends ChangeNotifier {
 
   // Carica gli appunti della materia dal suploadFileserver.
   Future<void> load() async {
-
     if (_isLoading || _isDeleting || _disposed) return;
-
 
     _isLoading = true;
     _errorMessage = null;
     notifyListeners();
 
     try {
-      final result = await _repository.getBySubject(
-        subjectId,
-      );
+      final result = await _repository.getBySubject(subjectId);
 
       if (_disposed) return;
 
@@ -109,8 +88,7 @@ class SubjectNotesViewModel extends ChangeNotifier {
     }
   }
 
-
-/*
+  /*
  * Carica i documenti selezionati dall'utente.
  * Ogni documento usa l'endpoint REST esistente.
  *
@@ -118,8 +96,7 @@ class SubjectNotesViewModel extends ChangeNotifier {
  * e aggiorna l'elenco dopo i caricamenti riusciti.
  */
   Future<void> uploadFiles(List<PlatformFile> files) async {
-    if (_isUploading || _isLoading ||
-        _isDeleting || _disposed) {
+    if (_isUploading || _isLoading || _isDeleting || _disposed) {
       return;
     }
     if (files.isEmpty) return;
@@ -137,17 +114,12 @@ class SubjectNotesViewModel extends ChangeNotifier {
       for (final file in files) {
         if (_disposed) return;
 
-
         // Ogni file deve avere un percorso valido,
         // essere non vuoto e rispettare il limite di 20 MB.
-        if (file.path == null ||
-            file.size == 0 ||
-            file.size > maxFileSize) {
+        if (file.path == null || file.size == 0 || file.size > maxFileSize) {
           failed++;
           continue;
         }
-
-
 
         try {
           await _repository.upload(
@@ -167,13 +139,11 @@ class SubjectNotesViewModel extends ChangeNotifier {
 
       if (uploaded > 0) {
         try {
-          _resources = await _repository.getBySubject(
-            subjectId,
-          );
+          _resources = await _repository.getBySubject(subjectId);
           _errorMessage = null;
         } catch (_) {
           _errorMessage =
-          'File caricati, ma non è stato possibile '
+              'File caricati, ma non è stato possibile '
               'aggiornare l’elenco.';
         }
       }
@@ -184,7 +154,7 @@ class SubjectNotesViewModel extends ChangeNotifier {
 
       if (failed > 0) {
         _uploadMessage =
-        '$_uploadMessage, $failed non caricati. '
+            '$_uploadMessage, $failed non caricati. '
             'Controlla formato, dimensione e connessione.';
       }
     } finally {
@@ -195,8 +165,7 @@ class SubjectNotesViewModel extends ChangeNotifier {
     }
   }
 
-
-/*
+  /*
  * Recupera i byte di un documento tramite il Repository.
  *
  * Verifica che il contenuto scaricato abbia la dimensione
@@ -205,9 +174,7 @@ class SubjectNotesViewModel extends ChangeNotifier {
  * Il salvataggio sul dispositivo resta responsabilità
  * della View, che interagisce con il selettore Android.
  */
-  Future<Uint8List?> download(
-      PersonalResource resource,
-      ) async {
+  Future<Uint8List?> download(PersonalResource resource) async {
     if (_isDownloading || _isDeleting || _disposed) return null;
 
     _isDownloading = true;
@@ -221,8 +188,7 @@ class SubjectNotesViewModel extends ChangeNotifier {
 
       // Impedisce di salvare un documento incompleto.
       if (bytes.lengthInBytes != resource.sizeBytes) {
-        _downloadError =
-        'Il file scaricato è incompleto. Riprova.';
+        _downloadError = 'Il file scaricato è incompleto. Riprova.';
         return null;
       }
 
@@ -231,21 +197,17 @@ class SubjectNotesViewModel extends ChangeNotifier {
       if (_disposed) return null;
 
       if (error.response?.statusCode == 404) {
-        _downloadError =
-        'Il documento non è più disponibile.';
+        _downloadError = 'Il documento non è più disponibile.';
       } else if (error.response == null) {
-        _downloadError =
-        'Impossibile contattare il server.';
+        _downloadError = 'Impossibile contattare il server.';
       } else {
-        _downloadError =
-        'Impossibile scaricare il documento.';
+        _downloadError = 'Impossibile scaricare il documento.';
       }
 
       return null;
     } catch (_) {
       if (!_disposed) {
-        _downloadError =
-        'Si è verificato un errore durante il download.';
+        _downloadError = 'Si è verificato un errore durante il download.';
       }
 
       return null;
@@ -257,8 +219,7 @@ class SubjectNotesViewModel extends ChangeNotifier {
     }
   }
 
-
-/*
+  /*
  * Elimina un documento personale e riconcilia
  * l'elenco con lo stato effettivo del backend.
  *
@@ -268,8 +229,8 @@ class SubjectNotesViewModel extends ChangeNotifier {
  * un problema nella cancellazione fisica.
  */
   Future<ResourceDeletionStatus> deleteResource(
-      PersonalResource resource,
-      ) async {
+    PersonalResource resource,
+  ) async {
     if (_disposed ||
         _isLoading ||
         _isUploading ||
@@ -300,9 +261,7 @@ class SubjectNotesViewModel extends ChangeNotifier {
 
       try {
         // Recupera l'elenco autorevole dopo il tentativo.
-        final updated = await _repository.getBySubject(
-          subjectId,
-        );
+        final updated = await _repository.getBySubject(subjectId);
 
         if (_disposed) {
           return ResourceDeletionStatus.unknown;
@@ -311,9 +270,7 @@ class SubjectNotesViewModel extends ChangeNotifier {
         _resources = updated;
         _errorMessage = null;
 
-        final stillExists = updated.any(
-              (item) => item.id == resource.id,
-        );
+        final stillExists = updated.any((item) => item.id == resource.id);
 
         if (!stillExists) {
           _deleteMessage = 'Appunto eliminato.';
@@ -322,14 +279,13 @@ class SubjectNotesViewModel extends ChangeNotifier {
 
         if (deleteConfirmed) {
           _deleteMessage =
-          'Il server ha confermato l’eliminazione, '
+              'Il server ha confermato l’eliminazione, '
               'ma il documento risulta ancora presente. '
               'Aggiorna l’elenco.';
           return ResourceDeletionStatus.unknown;
         }
 
-        _deleteMessage =
-        'Non è stato possibile eliminare il documento.';
+        _deleteMessage = 'Non è stato possibile eliminare il documento.';
         return ResourceDeletionStatus.notDeleted;
       } catch (_) {
         if (_disposed) {
@@ -347,7 +303,7 @@ class SubjectNotesViewModel extends ChangeNotifier {
               .toList();
 
           _deleteMessage =
-          'Appunto eliminato. '
+              'Appunto eliminato. '
               'Non è stato possibile aggiornare '
               'l’intero elenco.';
 
@@ -355,7 +311,7 @@ class SubjectNotesViewModel extends ChangeNotifier {
         }
 
         _deleteMessage =
-        'Non è possibile verificare se il documento '
+            'Non è possibile verificare se il documento '
             'sia stato eliminato. Aggiorna l’elenco '
             'prima di riprovare.';
 

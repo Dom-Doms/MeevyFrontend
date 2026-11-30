@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -7,12 +6,9 @@ import '../view_models/subject_notes_view_model.dart';
 
 import 'package:file_picker/file_picker.dart';
 
-
 // Azioni disponibili su un documento personale.
 // In futuro aggiungeremo anche la condivisione.
-enum _ResourceAction {
-  delete,
-}
+enum _ResourceAction { delete }
 
 /*
  * Contenuto della tab Appunti.
@@ -22,16 +18,14 @@ class SubjectNotesTab extends StatefulWidget {
   const SubjectNotesTab({super.key});
 
   @override
-  State<SubjectNotesTab> createState() =>
-      _SubjectNotesTabState();
+  State<SubjectNotesTab> createState() => _SubjectNotesTabState();
 }
 
 class _SubjectNotesTabState extends State<SubjectNotesTab> {
   String _query = '';
 
-// ID del documento che stiamo scaricando o salvando.
+  // ID del documento che stiamo scaricando o salvando.
   int? _activeDownloadId;
-
 
   // Rappresenta la dimensione del file in formato leggibile.
   String _formatSize(int bytes) {
@@ -46,25 +40,19 @@ class _SubjectNotesTabState extends State<SubjectNotesTab> {
     return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
   }
 
-// Ricava il formato da mostrare sotto il nome del file.
+  // Ricava il formato da mostrare sotto il nome del file.
   String _formatFileType(PersonalResource resource) {
     final filename = resource.originalFilename;
     final dotIndex = filename.lastIndexOf('.');
 
-    if (dotIndex <= 0 ||
-        dotIndex == filename.length - 1) {
+    if (dotIndex <= 0 || dotIndex == filename.length - 1) {
       return 'FILE';
     }
 
-    final extension = filename
-        .substring(dotIndex + 1)
-        .toUpperCase();
+    final extension = filename.substring(dotIndex + 1).toUpperCase();
 
-    return extension.length <= 7
-        ? extension
-        : 'FILE';
+    return extension.length <= 7 ? extension : 'FILE';
   }
-
 
   // Sceglie l'aspetto dell'icona in base al tipo di file.
   Widget _fileIcon(PersonalResource resource) {
@@ -76,8 +64,7 @@ class _SubjectNotesTabState extends State<SubjectNotesTab> {
     if (filename.endsWith('.pdf')) {
       color = const Color(0xFFB84942);
       icon = Icons.picture_as_pdf_outlined;
-    } else if (filename.endsWith('.docx') ||
-        filename.endsWith('.doc')) {
+    } else if (filename.endsWith('.docx') || filename.endsWith('.doc')) {
       color = const Color(0xFF287DB5);
       icon = Icons.description_outlined;
     } else {
@@ -94,20 +81,16 @@ class _SubjectNotesTabState extends State<SubjectNotesTab> {
       ),
       child: Icon(icon, color: color),
     );
-
-
   }
-
 
   @override
   Widget build(BuildContext context) {
     final viewModel = context.watch<SubjectNotesViewModel>();
 
-
     final resources = viewModel.resources.where((resource) {
-      return resource.originalFilename
-          .toLowerCase()
-          .contains(_query.toLowerCase().trim());
+      return resource.originalFilename.toLowerCase().contains(
+        _query.toLowerCase().trim(),
+      );
     }).toList();
 
     return Stack(
@@ -116,9 +99,7 @@ class _SubjectNotesTabState extends State<SubjectNotesTab> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(
-                16, 16, 16, 12,
-              ),
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -135,15 +116,9 @@ class _SubjectNotesTabState extends State<SubjectNotesTab> {
               ),
             ),
 
-            if (viewModel.isUploading)
-              const LinearProgressIndicator(),
+            if (viewModel.isUploading) const LinearProgressIndicator(),
 
-            Expanded(
-              child: _buildResourceList(
-                viewModel,
-                resources,
-              ),
-            ),
+            Expanded(child: _buildResourceList(viewModel, resources)),
           ],
         ),
 
@@ -154,8 +129,10 @@ class _SubjectNotesTabState extends State<SubjectNotesTab> {
           child: FloatingActionButton(
             heroTag: 'upload_appunti',
             tooltip: 'Carica appunti',
-            onPressed: viewModel.isUploading || //Disabilitiamo il caricamento durante un'eliminazione
-                viewModel.isDeleting
+            onPressed:
+                viewModel
+                        .isUploading || //Disabilitiamo il caricamento durante un'eliminazione
+                    viewModel.isDeleting
                 ? null
                 : () => _pickAndUpload(viewModel),
 
@@ -168,26 +145,21 @@ class _SubjectNotesTabState extends State<SubjectNotesTab> {
     );
   }
 
-
-
-/*
+  /*
  * Apre il selettore dei file Android.
  * Delega il caricamento al ViewModel della materia.
  */
-  Future<void> _pickAndUpload(
-      SubjectNotesViewModel viewModel,
-      ) async {
+  Future<void> _pickAndUpload(SubjectNotesViewModel viewModel) async {
     try {
-
       final result = await FilePicker.pickFiles(
         allowMultiple: true,
         withData: false,
       );
 
-// Se l'utente annulla, non viene restituito alcun risultato.
+      // Se l'utente annulla, non viene restituito alcun risultato.
       if (result == null || !mounted) return;
 
-// Nella versione 11, i file sono contenuti in result.files.
+      // Nella versione 11, i file sono contenuti in result.files.
       await viewModel.uploadFiles(result.files);
 
       if (!mounted) return;
@@ -195,25 +167,20 @@ class _SubjectNotesTabState extends State<SubjectNotesTab> {
       final message = viewModel.uploadMessage;
 
       if (message != null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(message)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(message)));
       }
     } catch (_) {
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Impossibile selezionare i documenti.',
-          ),
-        ),
+        const SnackBar(content: Text('Impossibile selezionare i documenti.')),
       );
     }
   }
 
-
-/*
+  /*
  * Scarica il documento dal server e apre
  * il selettore di salvataggio del dispositivo.
  *
@@ -221,9 +188,9 @@ class _SubjectNotesTabState extends State<SubjectNotesTab> {
  * non viene mostrato alcun messaggio di errore.
  */
   Future<void> _downloadResource(
-      PersonalResource resource,
-      SubjectNotesViewModel viewModel,
-      ) async {
+    PersonalResource resource,
+    SubjectNotesViewModel viewModel,
+  ) async {
     if (_activeDownloadId != null) return;
 
     setState(() {
@@ -239,10 +206,7 @@ class _SubjectNotesTabState extends State<SubjectNotesTab> {
       if (bytes == null) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(
-              viewModel.downloadError ??
-                  'Download non riuscito.',
-            ),
+            content: Text(viewModel.downloadError ?? 'Download non riuscito.'),
           ),
         );
         return;
@@ -266,20 +230,14 @@ class _SubjectNotesTabState extends State<SubjectNotesTab> {
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
-            '${resource.originalFilename} salvato correttamente.',
-          ),
+          content: Text('${resource.originalFilename} salvato correttamente.'),
         ),
       );
     } catch (_) {
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Impossibile salvare il documento.',
-          ),
-        ),
+        const SnackBar(content: Text('Impossibile salvare il documento.')),
       );
     } finally {
       if (mounted) {
@@ -290,16 +248,15 @@ class _SubjectNotesTabState extends State<SubjectNotesTab> {
     }
   }
 
-
-/*
+  /*
  * Chiede conferma prima di eliminare un documento.
  * La cancellazione è definitiva e viene eseguita
  * soltanto dopo la conferma dell'utente.
  */
   Future<void> _deleteResource(
-      PersonalResource resource,
-      SubjectNotesViewModel viewModel,
-      ) async {
+    PersonalResource resource,
+    SubjectNotesViewModel viewModel,
+  ) async {
     if (viewModel.isDeleting ||
         viewModel.isUploading ||
         viewModel.isDownloading ||
@@ -316,8 +273,8 @@ class _SubjectNotesTabState extends State<SubjectNotesTab> {
           title: const Text('Elimina appunto?'),
           content: Text(
             'Vuoi eliminare definitivamente '
-                '"${resource.originalFilename}"?\n\n'
-                'Il documento non potrà essere recuperato.',
+            '"${resource.originalFilename}"?\n\n'
+            'Il documento non potrà essere recuperato.',
           ),
           actions: [
             TextButton(
@@ -350,24 +307,17 @@ class _SubjectNotesTabState extends State<SubjectNotesTab> {
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(
-          viewModel.deleteMessage ??
-              'Operazione non completata.',
-        ),
+        content: Text(viewModel.deleteMessage ?? 'Operazione non completata.'),
       ),
     );
   }
 
-
   Widget _buildResourceList(
-      SubjectNotesViewModel viewModel,
-      List<PersonalResource> resources,
-      ) {
-    if (viewModel.isLoading &&
-        viewModel.resources.isEmpty) {
-      return const Center(
-        child: CircularProgressIndicator(),
-      );
+    SubjectNotesViewModel viewModel,
+    List<PersonalResource> resources,
+  ) {
+    if (viewModel.isLoading && viewModel.resources.isEmpty) {
+      return const Center(child: CircularProgressIndicator());
     }
 
     if (viewModel.errorMessage != null) {
@@ -391,16 +341,11 @@ class _SubjectNotesTabState extends State<SubjectNotesTab> {
         onRefresh: viewModel.load,
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(
-            16, 0, 16, 96,
-          ),
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
           children: [
             const SizedBox(height: 40),
 
-            const Icon(
-              Icons.folder_open_outlined,
-              size: 60,
-            ),
+            const Icon(Icons.folder_open_outlined, size: 60),
 
             const SizedBox(height: 16),
 
@@ -419,32 +364,26 @@ class _SubjectNotesTabState extends State<SubjectNotesTab> {
       onRefresh: viewModel.load,
       child: ListView.separated(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(
-          16, 0, 16, 20,
-        ),
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
         itemCount: resources.length,
-        separatorBuilder: (_, _) =>
-        const SizedBox(height: 8),
+        separatorBuilder: (_, _) => const SizedBox(height: 8),
         itemBuilder: (context, index) {
           final resource = resources[index];
 
-          final date = MaterialLocalizations.of(context)
-              .formatShortDate(
-            resource.createdAt.toLocal(),
-          );
+          final date = MaterialLocalizations.of(
+            context,
+          ).formatShortDate(resource.createdAt.toLocal());
 
-
-          final isBusy = viewModel.isUploading ||
+          final isBusy =
+              viewModel.isUploading ||
               viewModel.isDeleting ||
               viewModel.isDownloading ||
               viewModel.isLoading ||
               _activeDownloadId != null;
 
-          final isDeletingThis =
-              viewModel.deletingResourceId == resource.id;
+          final isDeletingThis = viewModel.deletingResourceId == resource.id;
 
-          final isDownloadingThis =
-              _activeDownloadId == resource.id;
+          final isDownloadingThis = _activeDownloadId == resource.id;
 
           return Card(
             key: ValueKey(resource.id),
@@ -454,9 +393,7 @@ class _SubjectNotesTabState extends State<SubjectNotesTab> {
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(16),
               side: BorderSide(
-                color: Theme.of(context)
-                    .colorScheme
-                    .outlineVariant,
+                color: Theme.of(context).colorScheme.outlineVariant,
               ),
             ),
             child: ListTile(
@@ -471,16 +408,14 @@ class _SubjectNotesTabState extends State<SubjectNotesTab> {
                 resource.originalFilename,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontWeight: FontWeight.w600,
-                ),
+                style: const TextStyle(fontWeight: FontWeight.w600),
               ),
 
               subtitle: Padding(
                 padding: const EdgeInsets.only(top: 4),
                 child: Text(
                   '${_formatFileType(resource)} · '
-                      '${_formatSize(resource.sizeBytes)} · $date',
+                  '${_formatSize(resource.sizeBytes)} · $date',
                   maxLines: 2,
                 ),
               ),
@@ -497,18 +432,13 @@ class _SubjectNotesTabState extends State<SubjectNotesTab> {
                     tooltip: 'Scarica ${resource.originalFilename}',
                     onPressed: isBusy
                         ? null
-                        : () => _downloadResource(
-                      resource,
-                      viewModel,
-                    ),
+                        : () => _downloadResource(resource, viewModel),
                     icon: isDownloadingThis
                         ? const SizedBox(
-                      width: 22,
-                      height: 22,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                      ),
-                    )
+                            width: 22,
+                            height: 22,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
                         : const Icon(Icons.download_outlined),
                   ),
 
@@ -518,9 +448,7 @@ class _SubjectNotesTabState extends State<SubjectNotesTab> {
                       child: SizedBox(
                         width: 22,
                         height: 22,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                        ),
+                        child: CircularProgressIndicator(strokeWidth: 2),
                       ),
                     )
                   else
@@ -531,10 +459,7 @@ class _SubjectNotesTabState extends State<SubjectNotesTab> {
                       onSelected: (action) {
                         switch (action) {
                           case _ResourceAction.delete:
-                            _deleteResource(
-                              resource,
-                              viewModel,
-                            );
+                            _deleteResource(resource, viewModel);
                         }
                       },
                       itemBuilder: (_) => [
@@ -544,9 +469,7 @@ class _SubjectNotesTabState extends State<SubjectNotesTab> {
                             children: [
                               Icon(
                                 Icons.delete_outline,
-                                color: Theme.of(context)
-                                    .colorScheme
-                                    .error,
+                                color: Theme.of(context).colorScheme.error,
                               ),
                               const SizedBox(width: 12),
                               const Text('Elimina'),
@@ -559,7 +482,6 @@ class _SubjectNotesTabState extends State<SubjectNotesTab> {
               ),
             ),
           );
-
         },
       ),
     );

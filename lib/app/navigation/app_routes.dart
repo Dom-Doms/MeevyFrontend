@@ -1,4 +1,3 @@
-
 /*
  * Percorsi principali dell'applicazione.
  *

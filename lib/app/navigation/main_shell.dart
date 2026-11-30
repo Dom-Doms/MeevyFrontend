@@ -1,31 +1,5 @@
-
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-
-import '../session/session_view_model.dart';
-
-//subjects
-import '../../features/subject/data/repositories/subjects_repository.dart';
-import '../../features/subject/presentation/screens/subjects_screen.dart';
-import '../../features/subject/presentation/view_models/subjects_view_model.dart';
-
-//timer
-import '../../features/pomodoro/data/repositories/pomodoro_repository.dart';
-import '../../features/pomodoro/presentation/view_models/pomodoro_view_model.dart';
-import '../../features/pomodoro/presentation/screens/pomodoro_screen.dart';
-
-//gruppi
-import '../../features/group/data/repositories/groups_repository.dart';
-import '../../features/group/presentation/screens/groups_screen.dart';
-import '../../features/group/presentation/view_models/groups_view_model.dart';
-
-
-//Profilo
-import '../../features/profile/data/repositories/profile_repository.dart';
-import '../../features/profile/presentation/view_models/profile_view_model.dart';
-import '../../features/profile/presentation/screens/profile_screen.dart';
-
+import 'package:go_router/go_router.dart';
 
 /*
  * Contenitore principale dell'utente autenticato.
@@ -34,7 +8,9 @@ import '../../features/profile/presentation/screens/profile_screen.dart';
  * mantenendo una barra inferiore sempre visibile.
  */
 class MainShell extends StatefulWidget {
-  const MainShell({super.key});
+  const MainShell({super.key, required this.navigationShell});
+
+  final StatefulNavigationShell navigationShell;
 
   @override
   State<MainShell> createState() => _MainShellState();
@@ -42,59 +18,21 @@ class MainShell extends StatefulWidget {
 
 class _MainShellState extends State<MainShell> {
   // La tab Pomodoro è selezionata inizialmente.
-  int _selectedIndex = 2;
-
-  Widget _buildSelectedPage() {
-    switch (_selectedIndex) {
-      case 0:
-        return ChangeNotifierProvider(
-          create: (context) => SubjectsViewModel(
-            SubjectsRepository(context.read<Dio>()),
-          )..load(),
-          child: const SubjectsScreen(),
-        );
-
-      case 1:
-        return ChangeNotifierProvider(
-          create: (context) => GroupsViewModel(
-            GroupsRepository(context.read<Dio>()),
-          )..load(),
-          child: const GroupsScreen(),
-        );
-
-      case 2:
-        return ChangeNotifierProvider(
-          create: (context) => PomodoroViewModel(
-            PomodoroRepository(context.read<Dio>()),
-          )..loadCurrentSession(),
-          child: const PomodoroScreen(),
-        );
-
-      case 3:
-        return ChangeNotifierProvider(
-          create: (context) => ProfileViewModel(
-            ProfileRepository(context.read<Dio>()),
-          )..loadProfile(),
-          child: const ProfileScreen(),
-        );
-
-      default:
-        throw StateError('Tab non valida.');
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: _buildSelectedPage(),
+      // go_router conserva la pagina di ogni tab.
+      body: widget.navigationShell,
 
       bottomNavigationBar: NavigationBar(
-        selectedIndex: _selectedIndex,
+        selectedIndex: widget.navigationShell.currentIndex,
+
         onDestinationSelected: (index) {
-          setState(() {
-            _selectedIndex = index;
-          });
+          // Cambia tab senza perdere lo stack corrente.
+          widget.navigationShell.goBranch(index);
         },
+
         destinations: const [
           NavigationDestination(
             icon: Icon(Icons.menu_book_outlined),
@@ -121,27 +59,3 @@ class _MainShellState extends State<MainShell> {
     );
   }
 }
-
-/*
- * Schermata temporanea per le funzionalità
- * che implementeremo nei prossimi passaggi.
- */
-class _PlaceholderScreen extends StatelessWidget {
-  final String title;
-  final String message;
-
-  const _PlaceholderScreen({
-    required this.title,
-    required this.message,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(title)),
-      body: Center(child: Text(message)),
-    );
-  }
-}
-
-

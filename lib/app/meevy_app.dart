@@ -1,23 +1,10 @@
-
-//import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'navigation/main_shell.dart';
 import 'theme/meevy_theme.dart';
+import 'package:go_router/go_router.dart';
+import 'navigation/app_router.dart';
 
-
-
-
-/*import '../features/subject/data/repositories/subjects_repository.dart';
-import '../features/subject/presentation/screens/subjects_screen.dart';
-import '../features/subject/presentation/view_models/subjects_view_model.dart';***/
 import 'session/session_view_model.dart';
-
-import '../features/auth/data/repositories/auth_repository.dart';
-import '../features/auth/presentation/view_models/login_view_model.dart';
-import '../features/auth/presentation/screens/login_screen.dart';
-import '../features/pomodoro/presentation/screens/guest_pomodoro_screen.dart';
-
 
 /*
  * Configura l'applicazione Flutter e seleziona
@@ -31,76 +18,41 @@ class MeevyApp extends StatefulWidget {
 }
 
 class _MeevyAppState extends State<MeevyApp> {
+  late final GoRouter _router;
   @override
   void initState() {
     super.initState();
 
+    final session = context.read<SessionViewModel>();
+
+    // Il router è creato una sola volta.
+    _router = AppRouter.create(session);
+
     // Verifica la sessione dopo il primo frame.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-
-      context.read<SessionViewModel>().initialize();
+      session.initialize();
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
+    return MaterialApp.router(
       title: 'Meevy',
       debugShowCheckedModeBanner: false,
-      // Applica il tema verde a tutta Meevy.
+
+      // Conserviamo il tema esistente.
       theme: MeevyTheme.light,
-      home: Consumer<SessionViewModel>(
-        builder: (context, session, _) {
-          switch (session.status) {
-            case SessionStatus.loading:
-              return const Scaffold(
-                body: Center(
-                  child: CircularProgressIndicator(),
-                ),
-              );
 
-            case SessionStatus.error:
-              return Scaffold(
-                body: Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Text(
-                        'Impossibile verificare la sessione.',
-                      ),
-                      const SizedBox(height: 16),
-                      FilledButton(
-                        onPressed: session.initialize,
-                        child: const Text('Riprova'),
-                      ),
-                    ],
-                  ),
-                ),
-              );
-
-            case SessionStatus.unauthenticated:
-              return ChangeNotifierProvider(
-                create: (context) => LoginViewModel(
-                  context.read<AuthRepository>(),
-                ),
-                child: const LoginScreen(),
-              );
-            case SessionStatus.authenticated:
-              return const MainShell();
-            /*case SessionStatus.authenticated:
-            questa logica è stata spostata in mainShell
-              return ChangeNotifierProvider(
-                create: (context) => SubjectsViewModel(
-                  SubjectsRepository(context.read<Dio>()),
-                )..load(),
-                child: const SubjectsScreen(),
-              );*/
-            case SessionStatus.guest:
-              return const GuestPomodoroScreen();
-          }
-        },
-      ),
+      // Tutta la navigazione passa dal router centrale.
+      routerConfig: _router,
     );
+  }
+
+  @override
+  void dispose() {
+    // Rilascia le risorse del router.
+    _router.dispose();
+    super.dispose();
   }
 }
