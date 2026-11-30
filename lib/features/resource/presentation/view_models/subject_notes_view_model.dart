@@ -6,8 +6,6 @@ import '../../data/repositories/resources_repository.dart';
 
 import 'package:file_picker/file_picker.dart';
 
-
-import 'dart:typed_data';
 import 'package:dio/dio.dart';
 
 
@@ -121,7 +119,9 @@ class SubjectNotesViewModel extends ChangeNotifier {
  */
   Future<void> uploadFiles(List<PlatformFile> files) async {
     if (_isUploading || _isLoading ||
-        _isDeleting|| _disposed) return;
+        _isDeleting || _disposed) {
+      return;
+    }
     if (files.isEmpty) return;
 
     const maxFileSize = 20 * 1024 * 1024;

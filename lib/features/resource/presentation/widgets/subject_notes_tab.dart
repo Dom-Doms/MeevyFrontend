@@ -102,7 +102,7 @@ class _SubjectNotesTabState extends State<SubjectNotesTab> {
   @override
   Widget build(BuildContext context) {
     final viewModel = context.watch<SubjectNotesViewModel>();
-    final theme = Theme.of(context);
+
 
     final resources = viewModel.resources.where((resource) {
       return resource.originalFilename
