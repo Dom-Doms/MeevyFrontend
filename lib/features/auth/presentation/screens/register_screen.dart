@@ -1,10 +1,12 @@
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../../app/navigation/app_routes.dart';
 import '../view_models/register_view_model.dart';
 
-//Schermata di registrazione di Meevy.
+// Schermata di registrazione di Meevy.
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
 
@@ -42,7 +44,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
     // Torna al login comunicando che la registrazione è riuscita.
     if (success) {
-      Navigator.of(context).pop(true);
+      _backToLogin(true);
+    }
+  }
+
+  // Torna al login anche se la registrazione è stata aperta direttamente.
+  void _backToLogin([bool registered = false]) {
+    if (context.canPop()) {
+      context.pop(registered);
+    } else {
+      context.go(AppRoutes.login);
     }
   }
 
@@ -57,7 +68,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
   }
 
   // Costruisce un campo con label, icona e bordo arrotondato.
-
   Widget _buildField({
     required String label,
     required String hint,
@@ -109,7 +119,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
               horizontal: 16,
               vertical: 17,
             ),
-            enabledBorder: OutlineInputBorder(//Disegna i bordi arrotondati dei campi.
+            // Disegna i bordi arrotondati dei campi.
+            enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(15),
               borderSide: const BorderSide(
                 color: borderColor,
@@ -143,10 +154,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold( //Crea la base della schermata con lo sfondo chiaro.
+    return Scaffold(
       backgroundColor: const Color(0xFFFCFCFA),
-      body: SafeArea( //	Evita che il contenuto finisca sotto la barra di stato e i controlli del telefono.
-        child: SingleChildScrollView(//Permette di scorrere quando il form è più alto dello schermo o appare la tastiera.
+      body: SafeArea(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(
             horizontal: 24,
             vertical: 32,
@@ -245,16 +256,17 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           },
                         ),
 
-                        //Mostra un avviso quando nome e cognome sono entrambi vuoti.
-
+                        // Mostra un avviso quando nome e cognome
+                        // sono entrambi vuoti.
                         ListenableBuilder(
                           listenable: Listenable.merge([
                             _firstNameController,
                             _lastNameController,
                           ]),
                           builder: (context, child) {
-                            final noName = _firstNameController.text.trim().isEmpty &&
-                                _lastNameController.text.trim().isEmpty;
+                            final noName =
+                                _firstNameController.text.trim().isEmpty &&
+                                    _lastNameController.text.trim().isEmpty;
 
                             if (!noName) {
                               return const SizedBox.shrink();
@@ -263,7 +275,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             return const Padding(
                               padding: EdgeInsets.only(top: 12),
                               child: Row(
-                                crossAxisAlignment: CrossAxisAlignment.start,
+                                crossAxisAlignment:
+                                CrossAxisAlignment.start,
                                 children: [
                                   Icon(
                                     Icons.info_outline,
@@ -288,7 +301,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             );
                           },
                         ),
-
 
                         const SizedBox(height: 17),
 
@@ -478,7 +490,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         TextButton(
                           onPressed: register.isLoading
                               ? null
-                              : () => Navigator.of(context).pop(),
+                              : () => _backToLogin(),
                           child: const Text.rich(
                             TextSpan(
                               children: [

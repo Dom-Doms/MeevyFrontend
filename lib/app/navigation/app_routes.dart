@@ -15,4 +15,28 @@ abstract final class AppRoutes {
   static const groups = '/groups';
   static const pomodoro = '/pomodoro';
   static const profile = '/profile';
+  static const register = '/register';
+
+// Navigazione delle materie.
+  static String subject(int subjectId) =>
+      '$subjects/$subjectId';
+
+  static String flashcard(int subjectId, int flashcardId) =>
+      '${subject(subjectId)}/flashcards/$flashcardId';
+
+  static String review(int subjectId) =>
+      '${subject(subjectId)}/review';
+
+// Navigazione dei gruppi.
+  static String group(int groupId) =>
+      '$groups/$groupId';
+
+  static String groupDashboard(int groupId) =>
+      '${group(groupId)}/dashboard';
+
+  static String groupMembers(int groupId) =>
+      '${groupDashboard(groupId)}/members';
+
+  static String groupSettings(int groupId) =>
+      '${groupDashboard(groupId)}/settings';
 }

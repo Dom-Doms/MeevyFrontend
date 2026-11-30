@@ -10,15 +10,11 @@ import '../../../resource/data/repositories/resources_repository.dart';
 import '../../../resource/presentation/view_models/subject_notes_view_model.dart';
 import '../../../resource/presentation/widgets/subject_notes_tab.dart';
 
-
 import '../../../checklist/data/repositories/checklist_repository.dart';
 import '../../../checklist/presentation/view_models/checklist_view_model.dart';
 import '../../../checklist/presentation/widgets/subject_checklist_tab.dart';
 
-import '../../../flashcard/data/repositories/flashcards_repository.dart';
-import '../../../flashcard/presentation/view_models/subject_flashcards_view_model.dart';
 import '../../../flashcard/presentation/widgets/subject_flashcards_tab.dart';
-
 
 /*
  * Contenitore delle funzionalità di una singola materia.
@@ -44,7 +40,6 @@ class SubjectDetailScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-
     return MultiProvider(
       providers: [
         // Appunti personali della materia.
@@ -63,15 +58,9 @@ class SubjectDetailScreen extends StatelessWidget {
           )..load(),
         ),
 
-        // Flashcard personali della materia.
-        ChangeNotifierProvider(
-          create: (context) => SubjectFlashcardsViewModel(
-            FlashcardsRepository(context.read<Dio>()),
-            subject.id,
-          )..load(),
-        ),
+        // Il ViewModel delle flashcard è fornito da SubjectRoutes,
+        // per essere condiviso anche con dettaglio e ripasso.
       ],
-
 
       child: DefaultTabController(
         length: 3,
@@ -95,7 +84,6 @@ class SubjectDetailScreen extends StatelessWidget {
                 onPressed: onDelete,
                 icon: const Icon(Icons.delete_outline),
               ),
-
             ],
           ),
 
@@ -126,7 +114,6 @@ class SubjectDetailScreen extends StatelessWidget {
                       ),
                     ),
 
-
                     const SizedBox(width: 12),
 
                     // Il cerchio si aggiorna quando cambia la checklist.
@@ -152,7 +139,8 @@ class SubjectDetailScreen extends StatelessWidget {
                             ? '—'
                             : '${(fraction * 100).round()}%';
 
-                        final colors = Theme.of(context).colorScheme;
+                        final colors =
+                            Theme.of(context).colorScheme;
 
                         return SizedBox(
                           width: 60,
@@ -180,8 +168,6 @@ class SubjectDetailScreen extends StatelessWidget {
                         );
                       },
                     ),
-
-
                   ],
                 ),
               ),
@@ -217,21 +203,15 @@ class SubjectDetailScreen extends StatelessWidget {
                * Viene visualizzato un solo contenuto
                * alla volta, in base alla tab selezionata.
                */
-
-
-              Expanded(
+              const Expanded(
                 child: TabBarView(
                   children: [
-                    const SubjectNotesTab(),
-                    const SubjectChecklistTab(),
-                    SubjectFlashcardsTab(
-                      subjectName: subject.name,
-                    ),
+                    SubjectNotesTab(),
+                    SubjectChecklistTab(),
+                    SubjectFlashcardsTab(),
                   ],
                 ),
               ),
-
-
             ],
           ),
         ),

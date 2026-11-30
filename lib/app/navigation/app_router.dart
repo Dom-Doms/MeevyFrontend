@@ -16,17 +16,16 @@ import '../../features/pomodoro/presentation/screens/pomodoro_screen.dart';
 import '../../features/pomodoro/presentation/view_models/pomodoro_view_model.dart';
 import '../../features/pomodoro/data/repositories/pomodoro_repository.dart';
 
-import '../../features/subject/presentation/screens/subjects_screen.dart';
-import '../../features/subject/presentation/view_models/subjects_view_model.dart';
-import '../../features/subject/data/repositories/subjects_repository.dart';
 
-import '../../features/group/presentation/screens/groups_screen.dart';
-import '../../features/group/presentation/view_models/groups_view_model.dart';
-import '../../features/group/data/repositories/groups_repository.dart';
+
 
 import '../../features/profile/presentation/screens/profile_screen.dart';
 import '../../features/profile/presentation/view_models/profile_view_model.dart';
 import '../../features/profile/data/repositories/profile_repository.dart';
+import '../../features/auth/presentation/screens/register_screen.dart';
+import '../../features/auth/presentation/view_models/register_view_model.dart';
+import 'subject_routes.dart';
+import 'group_routes.dart';
 
 /*
  * Configura il routing dell'applicazione.
@@ -57,14 +56,18 @@ abstract final class AppRouter {
                 : AppRoutes.sessionError;
 
           case SessionStatus.unauthenticated:
-            return location == AppRoutes.login ? null : AppRoutes.login;
+            return location == AppRoutes.login ||
+                location == AppRoutes.register
+                ? null
+                : AppRoutes.login;
 
           case SessionStatus.guest:
             return location == AppRoutes.guest ? null : AppRoutes.guest;
 
           case SessionStatus.authenticated:
             // Dopo il login apriamo il Pomodoro personale.
-            if (location == AppRoutes.root ||
+            if (location == AppRoutes.register ||
+                location == AppRoutes.root ||
                 location == AppRoutes.loading ||
                 location == AppRoutes.sessionError ||
                 location == AppRoutes.login ||
@@ -118,6 +121,19 @@ abstract final class AppRouter {
           },
         ),
 
+        //registrazione
+        GoRoute(
+          path: AppRoutes.register,
+          builder: (context, state) {
+            return ChangeNotifierProvider(
+              create: (context) => RegisterViewModel(
+                context.read<AuthRepository>(),
+              ),
+              child: const RegisterScreen(),
+            );
+          },
+        ),
+
         // Il Guest accede esclusivamente al Pomodoro locale.
         GoRoute(
           path: AppRoutes.guest,
@@ -136,38 +152,10 @@ abstract final class AppRouter {
 
           branches: [
             // TAB 0: MATERIE
-            StatefulShellBranch(
-              routes: [
-                GoRoute(
-                  path: AppRoutes.subjects,
-                  builder: (context, state) {
-                    return ChangeNotifierProvider(
-                      create: (context) => SubjectsViewModel(
-                        SubjectsRepository(context.read<Dio>()),
-                      )..load(),
-                      child: const SubjectsScreen(),
-                    );
-                  },
-                ),
-              ],
-            ),
+            SubjectRoutes.create(),
 
             // TAB 1: GRUPPI
-            StatefulShellBranch(
-              routes: [
-                GoRoute(
-                  path: AppRoutes.groups,
-                  builder: (context, state) {
-                    return ChangeNotifierProvider(
-                      create: (context) =>
-                          GroupsViewModel(GroupsRepository(context.read<Dio>()))
-                            ..load(),
-                      child: const GroupsScreen(),
-                    );
-                  },
-                ),
-              ],
-            ),
+            GroupRoutes.create(),
 
             // TAB 2: POMODORO PERSONALE
             StatefulShellBranch(

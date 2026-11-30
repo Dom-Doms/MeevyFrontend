@@ -1,20 +1,20 @@
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-
-
-import '../widgets/join_group_dialog.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../data/models/study_group.dart';
 import '../view_models/groups_view_model.dart';
-import '../widgets/group_form_dialog.dart';
-import 'group_workspace_screen.dart';
+import '../widgets/join_group_dialog.dart';
+import '../widgets/group_actions.dart';
 
+import '../../../../app/navigation/app_routes.dart';
 import '../../../../app/widgets/meevy_page_header.dart';
 
 /*
- * Visualizza i gruppi dell'utente e gestisce
- * l'apertura della chat e della dashboard.
+ * Visualizza i gruppi dell'utente.
+ * La navigazione verso chat, dashboard, membri
+ * e impostazioni è affidata a GoRouter.
  */
 class GroupsScreen extends StatefulWidget {
   const GroupsScreen({super.key});
@@ -24,82 +24,19 @@ class GroupsScreen extends StatefulWidget {
 }
 
 class _GroupsScreenState extends State<GroupsScreen> {
-  int? _selectedGroupId;
-  GroupWorkspacePage _page = GroupWorkspacePage.chat;
-
 
   // Apre il gruppo mostrando inizialmente la chat.
   void _openGroup(StudyGroup group) {
-    setState(() {
-      _selectedGroupId = group.id;
-      _page = GroupWorkspacePage.chat;
-    });
+    context.go(
+      AppRoutes.group(group.id),
+    );
   }
 
+  // Mostra il form e delega la creazione a GroupActions.
+  Future<void> _showGroupForm() async {
+    final saved = await GroupActions.save(context);
 
-/*
- * Gestisce la navigazione all'indietro.
- *
- * Membri/Impostazioni -> Dashboard
- * Dashboard -> Chat
- * Chat -> Elenco gruppi
- */
-  void _goBack() {
-    setState(() {
-      switch (_page) {
-        case GroupWorkspacePage.members:
-        case GroupWorkspacePage.settings:
-          _page = GroupWorkspacePage.dashboard;
-          break;
-
-        case GroupWorkspacePage.dashboard:
-          _page = GroupWorkspacePage.chat;
-          break;
-
-        case GroupWorkspacePage.chat:
-          _selectedGroupId = null;
-          break;
-      }
-    });
-  }
-
-
-  // Mostra il form e delega il salvataggio al ViewModel.
-  Future<void> _showGroupForm({
-    StudyGroup? group,
-  }) async {
-    final result = await showDialog<
-        ({String name, String? description})>(
-      context: context,
-      builder: (_) => GroupFormDialog(group: group),
-    );
-
-    if (result == null || !mounted) return;
-
-    final viewModel = context.read<GroupsViewModel>();
-
-    final saved = await viewModel.save(
-      groupId: group?.id,
-      name: result.name,
-      description: result.description,
-    );
-
-    if (!mounted) return;
-
-    if (saved == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            viewModel.saveError ??
-                'Operazione non completata.',
-          ),
-        ),
-      );
-      return;
-    }
-
-    // Dopo la creazione apre direttamente il nuovo gruppo.
-    if (group == null) {
+    if (saved != null && mounted) {
       _openGroup(saved);
     }
   }
@@ -108,58 +45,15 @@ class _GroupsScreenState extends State<GroupsScreen> {
   Widget build(BuildContext context) {
     final viewModel = context.watch<GroupsViewModel>();
 
-    final selectedGroup = _selectedGroupId == null
-        ? null
-        : viewModel.findById(_selectedGroupId!);
-
-    /*
-     * Mantiene la navigazione del gruppo dentro
-     * la sezione Gruppi della MainShell.
-     */
-
-    if (selectedGroup != null) {
-      return PopScope(
-        canPop: false,
-        onPopInvokedWithResult: (didPop, result) {
-          if (!didPop) _goBack();
-        },
-        child: GroupWorkspaceScreen(
-          group: selectedGroup,
-
-          page: _page,
-
-          onBack: _goBack,
-
-          onOpenPage: (newPage) {
-            setState(() {
-              _page = newPage;
-            });
-          },
-
-          onEdit: viewModel.isSaving
-              ? null
-              : () => _showGroupForm(
-            group: selectedGroup,
-          ),
-
-          onLeave: viewModel.isSaving || viewModel.isLoading
-              ? null
-              : () => _leaveGroup(selectedGroup
-          ),
-
-        ),
-      );
-    }
-
-
     return Scaffold(
-
       body: SafeArea(
         bottom: false,
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+              padding: const EdgeInsets.fromLTRB(
+                20, 12, 20, 12,
+              ),
               child: MeevyPageHeader(
                 title: 'I miei gruppi',
                 actions: [
@@ -189,7 +83,6 @@ class _GroupsScreenState extends State<GroupsScreen> {
           ],
         ),
       ),
-
 
       floatingActionButton: FloatingActionButton.extended(
         onPressed: viewModel.isSaving ||
@@ -245,7 +138,10 @@ class _GroupsScreenState extends State<GroupsScreen> {
               padding: EdgeInsets.only(top: 60),
               child: Column(
                 children: [
-                  Icon(Icons.groups_outlined, size: 64),
+                  Icon(
+                    Icons.groups_outlined,
+                    size: 64,
+                  ),
                   SizedBox(height: 16),
                   Text('Non fai ancora parte di gruppi.'),
                   SizedBox(height: 8),
@@ -279,7 +175,7 @@ class _GroupsScreenState extends State<GroupsScreen> {
     );
   }
 
-// Accetta il codice e apre il gruppo appena raggiunto.
+  // Accetta il codice e apre il gruppo appena raggiunto.
   Future<void> _joinGroup() async {
     final token = await showDialog<String>(
       context: context,
@@ -319,69 +215,4 @@ class _GroupsScreenState extends State<GroupsScreen> {
       ),
     );
   }
-
-
-// Chiede conferma prima di abbandonare il gruppo.
-  Future<void> _leaveGroup(StudyGroup group) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Abbandona gruppo'),
-        content: Text(
-          'Vuoi abbandonare il gruppo ${group.name}? '
-              'Per rientrare avrai bisogno di un nuovo invito.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () {
-              Navigator.of(dialogContext).pop(false);
-            },
-            child: const Text('Annulla'),
-          ),
-          FilledButton(
-            onPressed: () {
-              Navigator.of(dialogContext).pop(true);
-            },
-            child: const Text('Abbandona'),
-          ),
-        ],
-      ),
-    );
-
-    if (confirmed != true || !mounted) return;
-
-    final viewModel = context.read<GroupsViewModel>();
-
-    final success = await viewModel.leaveGroup(
-      group.id,
-    );
-
-    if (!mounted) return;
-
-    if (!success) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            viewModel.saveError ??
-                'Impossibile abbandonare il gruppo.',
-          ),
-        ),
-      );
-
-      return;
-    }
-
-    // Torna all'elenco dei gruppi.
-    setState(() {
-      _selectedGroupId = null;
-      _page = GroupWorkspacePage.chat;
-    });
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Hai abbandonato il gruppo.'),
-      ),
-    );
-  }
-
 }

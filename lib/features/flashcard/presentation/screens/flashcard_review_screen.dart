@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../data/models/personal_flashcard.dart';
 
@@ -133,8 +134,7 @@ class _FlashcardReviewScreenState
           const SizedBox(height: 16),
 
           Row(
-            mainAxisAlignment:
-            MainAxisAlignment.spaceBetween,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
                 'Domanda ${_currentIndex + 1} di $total',
@@ -352,7 +352,7 @@ class _FlashcardReviewScreenState
               width: double.infinity,
               child: OutlinedButton(
                 onPressed: () {
-                  Navigator.of(context).pop();
+                  context.pop();
                 },
                 child: const Text(
                   'Torna alle flashcard',

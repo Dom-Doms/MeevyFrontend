@@ -1,6 +1,9 @@
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../../app/navigation/app_routes.dart';
 
 import '../../data/models/personal_flashcard.dart';
 import '../view_models/subject_flashcards_view_model.dart';
@@ -10,10 +13,10 @@ import '../view_models/subject_flashcards_view_model.dart';
  *
  * Visualizza sempre i dati aggiornati del ViewModel
  * e riutilizza le azioni di modifica ed eliminazione
- * già disponibili nella tab Flashcard.
+ * condivise con la tab Flashcard.
  *
  * La sezione condivisioni verrà collegata alle API
- * dei gruppi quando saranno implementate.
+ * dei gruppi quando sarà implementata nel frontend.
  */
 class FlashcardDetailScreen extends StatelessWidget {
   final int flashcardId;
@@ -76,7 +79,9 @@ class FlashcardDetailScreen extends StatelessWidget {
     );
 
     if (!stillExists) {
-      Navigator.of(context).pop();
+      context.go(
+        AppRoutes.subject(viewModel.subjectId),
+      );
     }
   }
 
@@ -84,6 +89,36 @@ class FlashcardDetailScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final viewModel =
     context.watch<SubjectFlashcardsViewModel>();
+
+    // Gestisce anche l'apertura diretta della route,
+    // quando le flashcard non sono ancora state caricate.
+    if (viewModel.isLoading && viewModel.cards.isEmpty) {
+      return Scaffold(
+        appBar: AppBar(
+          title: const Text('Dettaglio flashcard'),
+        ),
+        body: const Center(
+          child: CircularProgressIndicator(),
+        ),
+      );
+    }
+
+    if (viewModel.errorMessage != null &&
+        viewModel.cards.isEmpty) {
+      return Scaffold(
+        appBar: AppBar(
+          title: const Text('Dettaglio flashcard'),
+        ),
+        body: Center(
+          child: FilledButton(
+            onPressed: viewModel.load,
+            child: const Text(
+              'Errore di caricamento · Riprova',
+            ),
+          ),
+        ),
+      );
+    }
 
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
@@ -188,7 +223,7 @@ class FlashcardDetailScreen extends StatelessWidget {
              * Non mostra gruppi inventati e non contiene
              * pulsanti collegati a endpoint inesistenti.
              */
-            _FlashcardSection(
+            const _FlashcardSection(
               title: 'Condivisa con',
               content:
               'Questa flashcard è personale.\n\n'

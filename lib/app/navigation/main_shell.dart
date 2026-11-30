@@ -7,30 +7,24 @@ import 'package:go_router/go_router.dart';
  * Gestisce la navigazione tra le sezioni dell'app,
  * mantenendo una barra inferiore sempre visibile.
  */
-class MainShell extends StatefulWidget {
+class MainShell extends StatelessWidget {
   const MainShell({super.key, required this.navigationShell});
 
   final StatefulNavigationShell navigationShell;
-
-  @override
-  State<MainShell> createState() => _MainShellState();
-}
-
-class _MainShellState extends State<MainShell> {
   // La tab Pomodoro è selezionata inizialmente.
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       // go_router conserva la pagina di ogni tab.
-      body: widget.navigationShell,
+      body: navigationShell,
 
       bottomNavigationBar: NavigationBar(
-        selectedIndex: widget.navigationShell.currentIndex,
+        selectedIndex: navigationShell.currentIndex,
 
         onDestinationSelected: (index) {
           // Cambia tab senza perdere lo stack corrente.
-          widget.navigationShell.goBranch(index);
+          navigationShell.goBranch(index);
         },
 
         destinations: const [

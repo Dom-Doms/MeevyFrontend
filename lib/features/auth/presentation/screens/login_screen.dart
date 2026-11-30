@@ -1,12 +1,11 @@
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../../app/navigation/app_routes.dart';
 import '../../../../app/session/session_view_model.dart';
 import '../view_models/login_view_model.dart';
-import '../../data/repositories/auth_repository.dart';
-import '../view_models/register_view_model.dart';
-import 'register_screen.dart';
 
 /*
  * Schermata di accesso a Meevy.
@@ -45,18 +44,10 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
-
-// Apre la registrazione e mostra una conferma quando termina.
+  // Apre la registrazione tramite GoRouter.
   Future<void> _openRegister() async {
-    final authRepository = context.read<AuthRepository>();
-
-    final registered = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(
-        builder: (_) => ChangeNotifierProvider(
-          create: (_) => RegisterViewModel(authRepository),
-          child: const RegisterScreen(),
-        ),
-      ),
+    final registered = await context.push<bool>(
+      AppRoutes.register,
     );
 
     if (!mounted) return;
@@ -71,7 +62,6 @@ class _LoginScreenState extends State<LoginScreen> {
       );
     }
   }
-
 
   @override
   void dispose() {
@@ -188,11 +178,12 @@ class _LoginScreenState extends State<LoginScreen> {
                           onPressed: login.isLoading
                               ? null
                               : () {
-                            context.read<SessionViewModel>().enterGuestMode();
+                            context
+                                .read<SessionViewModel>()
+                                .enterGuestMode();
                           },
                           child: const Text('Continua come ospite'),
                         ),
-
                       ],
                     ),
                   );
