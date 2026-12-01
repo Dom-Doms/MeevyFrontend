@@ -6,24 +6,19 @@ import '../view_models/subject_flashcards_view_model.dart';
 abstract final class FlashcardActions {
   // Dialog condiviso per creazione e modifica.
   static Future<void> showForm(
-      BuildContext context,
-      SubjectFlashcardsViewModel viewModel, [
-        PersonalFlashcard? card,
-      ]) async {
+    BuildContext context,
+    SubjectFlashcardsViewModel viewModel, [
+    PersonalFlashcard? card,
+  ]) async {
     String question = card?.question ?? '';
     String answer = card?.answer ?? '';
 
     final key = GlobalKey<FormState>();
 
-    final result = await showDialog<
-        ({String question, String answer})>(
+    final result = await showDialog<({String question, String answer})>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text(
-          card == null
-              ? 'Nuova flashcard'
-              : 'Modifica flashcard',
-        ),
+        title: Text(card == null ? 'Nuova flashcard' : 'Modifica flashcard'),
         content: Form(
           key: key,
           child: SingleChildScrollView(
@@ -34,11 +29,8 @@ abstract final class FlashcardActions {
                   initialValue: question,
                   maxLines: 3,
                   onChanged: (value) => question = value,
-                  decoration: const InputDecoration(
-                    labelText: 'Domanda',
-                  ),
-                  validator: (value) =>
-                  value == null || value.trim().isEmpty
+                  decoration: const InputDecoration(labelText: 'Domanda'),
+                  validator: (value) => value == null || value.trim().isEmpty
                       ? 'Inserisci una domanda.'
                       : null,
                 ),
@@ -47,11 +39,8 @@ abstract final class FlashcardActions {
                   initialValue: answer,
                   maxLines: 4,
                   onChanged: (value) => answer = value,
-                  decoration: const InputDecoration(
-                    labelText: 'Risposta',
-                  ),
-                  validator: (value) =>
-                  value == null || value.trim().isEmpty
+                  decoration: const InputDecoration(labelText: 'Risposta'),
+                  validator: (value) => value == null || value.trim().isEmpty
                       ? 'Inserisci una risposta.'
                       : null,
                 ),
@@ -67,13 +56,10 @@ abstract final class FlashcardActions {
           FilledButton(
             onPressed: () {
               if (key.currentState!.validate()) {
-                Navigator.pop(
-                  dialogContext,
-                  (
+                Navigator.pop(dialogContext, (
                   question: question.trim(),
                   answer: answer.trim(),
-                  ),
-                );
+                ));
               }
             },
             child: const Text('Salva'),
@@ -85,15 +71,8 @@ abstract final class FlashcardActions {
     if (result == null || !context.mounted) return;
 
     final success = card == null
-        ? await viewModel.create(
-      result.question,
-      result.answer,
-    )
-        : await viewModel.update(
-      card,
-      result.question,
-      result.answer,
-    );
+        ? await viewModel.create(result.question, result.answer)
+        : await viewModel.update(card, result.question, result.answer);
 
     if (!success && context.mounted) {
       _showError(context, viewModel);
@@ -102,10 +81,10 @@ abstract final class FlashcardActions {
 
   // Richiede conferma prima di eliminare una flashcard.
   static Future<void> delete(
-      BuildContext context,
-      SubjectFlashcardsViewModel viewModel,
-      PersonalFlashcard card,
-      ) async {
+    BuildContext context,
+    SubjectFlashcardsViewModel viewModel,
+    PersonalFlashcard card,
+  ) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -113,17 +92,11 @@ abstract final class FlashcardActions {
         content: Text(card.question),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(
-              dialogContext,
-              false,
-            ),
+            onPressed: () => Navigator.pop(dialogContext, false),
             child: const Text('Annulla'),
           ),
           FilledButton(
-            onPressed: () => Navigator.pop(
-              dialogContext,
-              true,
-            ),
+            onPressed: () => Navigator.pop(dialogContext, true),
             child: const Text('Elimina'),
           ),
         ],
@@ -138,15 +111,12 @@ abstract final class FlashcardActions {
   }
 
   static void _showError(
-      BuildContext context,
-      SubjectFlashcardsViewModel viewModel,
-      ) {
+    BuildContext context,
+    SubjectFlashcardsViewModel viewModel,
+  ) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(
-          viewModel.actionError ??
-              'Operazione non completata.',
-        ),
+        content: Text(viewModel.actionError ?? 'Operazione non completata.'),
       ),
     );
   }

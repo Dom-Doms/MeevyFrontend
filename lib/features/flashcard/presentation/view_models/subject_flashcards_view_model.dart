@@ -1,4 +1,3 @@
-
 import 'package:flutter/foundation.dart';
 
 import '../../data/models/personal_flashcard.dart';
@@ -18,13 +17,9 @@ class SubjectFlashcardsViewModel extends ChangeNotifier {
   String? _error;
   String? _actionError;
 
-  SubjectFlashcardsViewModel(
-      this._repository,
-      this.subjectId,
-      );
+  SubjectFlashcardsViewModel(this._repository, this.subjectId);
 
-  List<PersonalFlashcard> get cards =>
-      List.unmodifiable(_cards);
+  List<PersonalFlashcard> get cards => List.unmodifiable(_cards);
 
   bool get isLoading => _loading;
   bool get isSaving => _saving;
@@ -55,24 +50,19 @@ class SubjectFlashcardsViewModel extends ChangeNotifier {
     }
   }
 
-  Future<bool> create(String question, String answer) =>
-      _mutate(() async {
-        final created = await _repository.create(
-          subjectId: subjectId,
-          question: question.trim(),
-          answer: answer.trim(),
-        );
+  Future<bool> create(String question, String answer) => _mutate(() async {
+    final created = await _repository.create(
+      subjectId: subjectId,
+      question: question.trim(),
+      answer: answer.trim(),
+    );
 
-        if (!_disposed) {
-          _cards = [..._cards, created];
-        }
-      });
+    if (!_disposed) {
+      _cards = [..._cards, created];
+    }
+  });
 
-  Future<bool> update(
-      PersonalFlashcard card,
-      String question,
-      String answer,
-      ) =>
+  Future<bool> update(PersonalFlashcard card, String question, String answer) =>
       _mutate(() async {
         final updated = await _repository.update(
           id: card.id,
@@ -87,25 +77,21 @@ class SubjectFlashcardsViewModel extends ChangeNotifier {
         }
       });
 
-  Future<bool> duplicate(PersonalFlashcard card) =>
-      _mutate(() async {
-        final copy = await _repository.duplicate(card.id);
+  Future<bool> duplicate(PersonalFlashcard card) => _mutate(() async {
+    final copy = await _repository.duplicate(card.id);
 
-        if (!_disposed) {
-          _cards = [..._cards, copy];
-        }
-      });
+    if (!_disposed) {
+      _cards = [..._cards, copy];
+    }
+  });
 
-  Future<bool> delete(PersonalFlashcard card) =>
-      _mutate(() async {
-        await _repository.delete(card.id);
+  Future<bool> delete(PersonalFlashcard card) => _mutate(() async {
+    await _repository.delete(card.id);
 
-        if (!_disposed) {
-          _cards = _cards
-              .where((item) => item.id != card.id)
-              .toList();
-        }
-      });
+    if (!_disposed) {
+      _cards = _cards.where((item) => item.id != card.id).toList();
+    }
+  });
 
   /*
    * Centralizza lo stato delle operazioni di scrittura.
@@ -124,7 +110,7 @@ class SubjectFlashcardsViewModel extends ChangeNotifier {
     } catch (_) {
       if (!_disposed) {
         _actionError =
-        'Operazione non completata. '
+            'Operazione non completata. '
             'Aggiorna le flashcard prima di riprovare.';
       }
       return false;

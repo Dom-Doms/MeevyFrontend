@@ -1,4 +1,3 @@
-
 import 'package:dio/dio.dart';
 
 import '../models/personal_flashcard.dart';
@@ -12,17 +11,13 @@ class FlashcardsRepository {
   FlashcardsRepository(this._dio);
 
   // Recupera le flashcard associate alla materia.
-  Future<List<PersonalFlashcard>> getBySubject(
-      int subjectId,
-      ) async {
+  Future<List<PersonalFlashcard>> getBySubject(int subjectId) async {
     final response = await _dio.get<List<dynamic>>(
       '/flashcards/subject/$subjectId',
     );
 
     return (response.data ?? [])
-        .map((json) => PersonalFlashcard.fromJson(
-      json as Map<String, dynamic>,
-    ))
+        .map((json) => PersonalFlashcard.fromJson(json as Map<String, dynamic>))
         .toList();
   }
 
@@ -33,11 +28,7 @@ class FlashcardsRepository {
   }) async {
     final response = await _dio.post<Map<String, dynamic>>(
       '/flashcards',
-      data: {
-        'subjectId': subjectId,
-        'question': question,
-        'answer': answer,
-      },
+      data: {'subjectId': subjectId, 'question': question, 'answer': answer},
     );
 
     return PersonalFlashcard.fromJson(response.data!);
@@ -50,10 +41,7 @@ class FlashcardsRepository {
   }) async {
     final response = await _dio.put<Map<String, dynamic>>(
       '/flashcards/$id',
-      data: {
-        'question': question,
-        'answer': answer,
-      },
+      data: {'question': question, 'answer': answer},
     );
 
     return PersonalFlashcard.fromJson(response.data!);

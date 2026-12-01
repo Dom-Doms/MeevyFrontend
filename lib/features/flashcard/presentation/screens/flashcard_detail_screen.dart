@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
@@ -38,10 +37,10 @@ class FlashcardDetailScreen extends StatelessWidget {
    * La copia viene aggiunta all'elenco della materia.
    */
   Future<void> _duplicate(
-      BuildContext context,
-      SubjectFlashcardsViewModel viewModel,
-      PersonalFlashcard card,
-      ) async {
+    BuildContext context,
+    SubjectFlashcardsViewModel viewModel,
+    PersonalFlashcard card,
+  ) async {
     final success = await viewModel.duplicate(card);
 
     if (!context.mounted) return;
@@ -52,7 +51,7 @@ class FlashcardDetailScreen extends StatelessWidget {
           success
               ? 'Flashcard duplicata.'
               : (viewModel.actionError ??
-              'Impossibile duplicare la flashcard.'),
+                    'Impossibile duplicare la flashcard.'),
         ),
       ),
     );
@@ -66,55 +65,41 @@ class FlashcardDetailScreen extends StatelessWidget {
    * la pagina rimane aperta.
    */
   Future<void> _delete(
-      BuildContext context,
-      SubjectFlashcardsViewModel viewModel,
-      PersonalFlashcard card,
-      ) async {
+    BuildContext context,
+    SubjectFlashcardsViewModel viewModel,
+    PersonalFlashcard card,
+  ) async {
     await onDelete(card);
 
     if (!context.mounted) return;
 
-    final stillExists = viewModel.cards.any(
-          (item) => item.id == flashcardId,
-    );
+    final stillExists = viewModel.cards.any((item) => item.id == flashcardId);
 
     if (!stillExists) {
-      context.go(
-        AppRoutes.subject(viewModel.subjectId),
-      );
+      context.go(AppRoutes.subject(viewModel.subjectId));
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final viewModel =
-    context.watch<SubjectFlashcardsViewModel>();
+    final viewModel = context.watch<SubjectFlashcardsViewModel>();
 
     // Gestisce anche l'apertura diretta della route,
     // quando le flashcard non sono ancora state caricate.
     if (viewModel.isLoading && viewModel.cards.isEmpty) {
       return Scaffold(
-        appBar: AppBar(
-          title: const Text('Dettaglio flashcard'),
-        ),
-        body: const Center(
-          child: CircularProgressIndicator(),
-        ),
+        appBar: AppBar(title: const Text('Dettaglio flashcard')),
+        body: const Center(child: CircularProgressIndicator()),
       );
     }
 
-    if (viewModel.errorMessage != null &&
-        viewModel.cards.isEmpty) {
+    if (viewModel.errorMessage != null && viewModel.cards.isEmpty) {
       return Scaffold(
-        appBar: AppBar(
-          title: const Text('Dettaglio flashcard'),
-        ),
+        appBar: AppBar(title: const Text('Dettaglio flashcard')),
         body: Center(
           child: FilledButton(
             onPressed: viewModel.load,
-            child: const Text(
-              'Errore di caricamento · Riprova',
-            ),
+            child: const Text('Errore di caricamento · Riprova'),
           ),
         ),
       );
@@ -126,17 +111,13 @@ class FlashcardDetailScreen extends StatelessWidget {
     // Utilizziamo sempre la versione aggiornata
     // della flashcard presente nel ViewModel.
     final matchingCards = viewModel.cards.where(
-          (item) => item.id == flashcardId,
+      (item) => item.id == flashcardId,
     );
 
     if (matchingCards.isEmpty) {
       return Scaffold(
-        appBar: AppBar(
-          title: const Text('Dettaglio flashcard'),
-        ),
-        body: const Center(
-          child: Text('Flashcard non disponibile.'),
-        ),
+        appBar: AppBar(title: const Text('Dettaglio flashcard')),
+        body: const Center(child: Text('Flashcard non disponibile.')),
       );
     }
 
@@ -167,9 +148,7 @@ class FlashcardDetailScreen extends StatelessWidget {
       body: SafeArea(
         top: false,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(
-            16, 8, 16, 28,
-          ),
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
           children: [
             // Materia alla quale appartiene la flashcard.
             Row(
@@ -188,10 +167,7 @@ class FlashcardDetailScreen extends StatelessWidget {
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: Text(
-                    subjectName,
-                    style: theme.textTheme.titleMedium,
-                  ),
+                  child: Text(subjectName, style: theme.textTheme.titleMedium),
                 ),
               ],
             ),
@@ -226,7 +202,7 @@ class FlashcardDetailScreen extends StatelessWidget {
             const _FlashcardSection(
               title: 'Condivisa con',
               content:
-              'Questa flashcard è personale.\n\n'
+                  'Questa flashcard è personale.\n\n'
                   'Quando sarà disponibile la condivisione, '
                   'qui potrai visualizzare i gruppi collegati '
                   'e gestire le singole condivisioni.',
@@ -248,17 +224,11 @@ class FlashcardDetailScreen extends StatelessWidget {
                   child: OutlinedButton.icon(
                     style: OutlinedButton.styleFrom(
                       foregroundColor: colors.error,
-                      padding: const EdgeInsets.symmetric(
-                        vertical: 16,
-                      ),
+                      padding: const EdgeInsets.symmetric(vertical: 16),
                     ),
                     onPressed: viewModel.isSaving
                         ? null
-                        : () => _delete(
-                      context,
-                      viewModel,
-                      card,
-                    ),
+                        : () => _delete(context, viewModel, card),
                     icon: const Icon(Icons.delete_outline),
                     label: const Text('Elimina'),
                   ),
@@ -269,13 +239,9 @@ class FlashcardDetailScreen extends StatelessWidget {
                 Expanded(
                   child: FilledButton.icon(
                     style: FilledButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(
-                        vertical: 16,
-                      ),
+                      padding: const EdgeInsets.symmetric(vertical: 16),
                     ),
-                    onPressed: viewModel.isSaving
-                        ? null
-                        : () => onEdit(card),
+                    onPressed: viewModel.isSaving ? null : () => onEdit(card),
                     icon: const Icon(Icons.edit_outlined),
                     label: const Text('Modifica'),
                   ),
@@ -317,9 +283,7 @@ class _FlashcardSection extends StatelessWidget {
       decoration: BoxDecoration(
         color: colors.surface,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: colors.outlineVariant,
-        ),
+        border: Border.all(color: colors.outlineVariant),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -333,11 +297,7 @@ class _FlashcardSection extends StatelessWidget {
                   color: colors.primaryContainer,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Icon(
-                  icon,
-                  color: colors.onPrimaryContainer,
-                  size: 22,
-                ),
+                child: Icon(icon, color: colors.onPrimaryContainer, size: 22),
               ),
 
               const SizedBox(width: 12),
@@ -355,10 +315,7 @@ class _FlashcardSection extends StatelessWidget {
 
           const SizedBox(height: 18),
 
-          Text(
-            content,
-            style: theme.textTheme.bodyLarge,
-          ),
+          Text(content, style: theme.textTheme.bodyLarge),
         ],
       ),
     );

@@ -1,4 +1,3 @@
-
 /*
  * Flashcard personale associata a una materia.
  * Contiene domanda, risposta e metadati del backend.
@@ -20,20 +19,14 @@ class PersonalFlashcard {
     required this.updatedAt,
   });
 
-  factory PersonalFlashcard.fromJson(
-      Map<String, dynamic> json,
-      ) {
+  factory PersonalFlashcard.fromJson(Map<String, dynamic> json) {
     return PersonalFlashcard(
       id: json['id'] as int,
       subjectId: json['subjectId'] as int?,
       question: json['question'] as String,
       answer: json['answer'] as String,
-      createdAt: DateTime.parse(
-        json['createdAt'] as String,
-      ),
-      updatedAt: DateTime.parse(
-        json['updatedAt'] as String,
-      ),
+      createdAt: DateTime.parse(json['createdAt'] as String),
+      updatedAt: DateTime.parse(json['updatedAt'] as String),
     );
   }
 }
