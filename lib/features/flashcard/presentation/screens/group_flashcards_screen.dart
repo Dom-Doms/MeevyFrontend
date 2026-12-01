@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -34,9 +33,7 @@ class GroupFlashcardsScreen extends StatelessWidget {
         actions: [
           IconButton(
             tooltip: 'Aggiorna flashcard',
-            onPressed: vm.isLoading || vm.isSaving
-                ? null
-                : vm.load,
+            onPressed: vm.isLoading || vm.isSaving ? null : vm.load,
             icon: const Icon(Icons.refresh),
           ),
         ],
@@ -50,11 +47,7 @@ class GroupFlashcardsScreen extends StatelessWidget {
           children: [
             Row(
               children: [
-                Icon(
-                  Icons.style_outlined,
-                  color: colors.primary,
-                  size: 30,
-                ),
+                Icon(Icons.style_outlined, color: colors.primary, size: 30),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
@@ -71,13 +64,32 @@ class GroupFlashcardsScreen extends StatelessWidget {
 
             Text(
               'Ripassa e consulta le flashcard '
-                  'condivise dai membri del gruppo.',
+              'condivise dai membri del gruppo.',
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: colors.onSurfaceVariant,
               ),
             ),
 
             const SizedBox(height: 24),
+
+            // Avvia il ripasso soltanto se esistono flashcard.
+            if (vm.cards.isNotEmpty &&
+                !vm.isLoading &&
+                vm.errorMessage == null) ...[
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  onPressed: () {
+                    context.push<void>(
+                      AppRoutes.groupFlashcardsReview(groupId),
+                    );
+                  },
+                  icon: const Icon(Icons.play_arrow),
+                  label: const Text('Avvia ripasso'),
+                ),
+              ),
+              const SizedBox(height: 20),
+            ],
 
             if (vm.isLoading) ...[
               const LinearProgressIndicator(),
@@ -97,15 +109,11 @@ class GroupFlashcardsScreen extends StatelessWidget {
                       Text(
                         vm.errorMessage!,
                         textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: colors.onErrorContainer,
-                        ),
+                        style: TextStyle(color: colors.onErrorContainer),
                       ),
                       const SizedBox(height: 12),
                       OutlinedButton.icon(
-                        onPressed: vm.isLoading
-                            ? null
-                            : vm.load,
+                        onPressed: vm.isLoading ? null : vm.load,
                         icon: const Icon(Icons.refresh),
                         label: const Text('Riprova'),
                       ),
@@ -126,9 +134,7 @@ class GroupFlashcardsScreen extends StatelessWidget {
 
             const SizedBox(height: 12),
 
-            if (!vm.isLoading &&
-                vm.errorMessage == null &&
-                vm.cards.isEmpty)
+            if (!vm.isLoading && vm.errorMessage == null && vm.cards.isEmpty)
               Card(
                 elevation: 0,
                 child: Padding(
@@ -148,7 +154,7 @@ class GroupFlashcardsScreen extends StatelessWidget {
                       const SizedBox(height: 8),
                       const Text(
                         'Le flashcard condivise dai membri '
-                            'compariranno qui.',
+                        'compariranno qui.',
                         textAlign: TextAlign.center,
                       ),
                     ],
@@ -164,9 +170,7 @@ class GroupFlashcardsScreen extends StatelessWidget {
                 color: colors.surface,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(18),
-                  side: BorderSide(
-                    color: colors.outlineVariant,
-                  ),
+                  side: BorderSide(color: colors.outlineVariant),
                 ),
                 child: ListTile(
                   contentPadding: const EdgeInsets.symmetric(
@@ -204,10 +208,7 @@ class GroupFlashcardsScreen extends StatelessWidget {
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () {
                     context.push<void>(
-                      AppRoutes.groupFlashcard(
-                        groupId,
-                        card.id,
-                      ),
+                      AppRoutes.groupFlashcard(groupId, card.id),
                     );
                   },
                 ),

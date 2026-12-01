@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../data/models/personal_flashcard.dart';
+import '../../data/models/flashcard_content.dart';
 
 /*
  * Schermata di ripasso delle flashcard personali.
@@ -14,12 +14,12 @@ import '../../data/models/personal_flashcard.dart';
  */
 class FlashcardReviewScreen extends StatefulWidget {
   final String subjectName;
-  final List<PersonalFlashcard> cards;
+  final List<FlashcardContent> cards;
 
   FlashcardReviewScreen({
     super.key,
     required this.subjectName,
-    required List<PersonalFlashcard> cards,
+    required List<FlashcardContent> cards,
   }) : cards = List.unmodifiable(cards);
 
   @override

@@ -14,6 +14,7 @@ class GroupDashboard extends StatelessWidget {
   final Future<void> Function() onOpenPlan;
   final VoidCallback onOpenCalendar;
   final VoidCallback onOpenPomodoro;
+  final VoidCallback onOpenFlashcards;
 
   const GroupDashboard({
     super.key,
@@ -23,6 +24,7 @@ class GroupDashboard extends StatelessWidget {
     required this.onOpenPlan,
     required this.onOpenCalendar,
     required this.onOpenPomodoro,
+    required this.onOpenFlashcards,
   });
 
   @override
@@ -89,10 +91,11 @@ class GroupDashboard extends StatelessWidget {
                 ),
                 SizedBox(
                   width: itemWidth,
-                  child: const _DashboardTile(
+                  child: _DashboardTile(
                     title: 'Flashcard',
                     description: 'Ripassa insieme',
                     icon: Icons.style_outlined,
+                    onTap: onOpenFlashcards,
                   ),
                 ),
                 SizedBox(
