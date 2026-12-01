@@ -2,172 +2,166 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 
 import '../../data/models/report.dart';
-import '../../data/models/report_page.dart';
 import '../../data/models/report_types.dart';
 import '../../data/repositories/report_repository.dart';
 
 /*
- * Identifica l'elenco di segnalazioni da caricare.
+ * Gestisce il form di creazione di una segnalazione.
  *
- * Non rappresenta il ruolo dell'utente:
- * le autorizzazioni vengono verificate dal backend.
+ * Il tipo e il contenuto segnalato vengono
+ * stabiliti dalla schermata di provenienza.
+ *
+ * L'utente deve inserire soltanto la motivazione.
  */
-enum ReportListScope { mine, group, admin }
-
-/*
- * Gestisce gli elenchi delle segnalazioni.
- *
- * Lo stesso ViewModel viene utilizzato per:
- * - segnalazioni personali;
- * - coda di moderazione di un gruppo;
- * - coda amministrativa.
- *
- * Il Repository gestisce le richieste HTTP.
- */
-class ReportsViewModel extends ChangeNotifier {
+class ReportFormViewModel extends ChangeNotifier {
   final ReportRepository _repository;
 
-  final ReportListScope scope;
+  final ReportTargetType targetType;
   final int? groupId;
+  final int? targetId;
 
-  ReportsViewModel(this._repository, {required this.scope, this.groupId}) {
-    if (scope == ReportListScope.group && (groupId == null || groupId! <= 0)) {
-      throw ArgumentError.value(
-        groupId,
-        'groupId',
-        'Identificativo del gruppo non valido.',
-      );
-    }
-  }
+  ReportFormViewModel(
+    this._repository, {
+    required this.targetType,
+    this.groupId,
+    this.targetId,
+  });
 
-  ReportPage? _reportsPage;
-  ReportStatus? _status;
+  String _reason = '';
 
-  bool _isLoading = false;
+  bool _isSubmitting = false;
   bool _disposed = false;
 
   String? _errorMessage;
+  Report? _createdReport;
 
-  // Permette di ignorare risposte HTTP obsolete.
-  int _requestId = 0;
+  String get reason => _reason;
 
-  ReportPage? get reportsPage => _reportsPage;
-
-  List<Report> get reports =>
-      List.unmodifiable(_reportsPage?.reports ?? <Report>[]);
-
-  ReportStatus? get status => _status;
-
-  bool get isLoading => _isLoading;
-
+  bool get isSubmitting => _isSubmitting;
   String? get errorMessage => _errorMessage;
 
-  bool get hasNextPage => _reportsPage?.hasNextPage ?? false;
+  Report? get createdReport => _createdReport;
 
-  bool get hasPreviousPage => _reportsPage?.hasPreviousPage ?? false;
+  bool get canSubmit =>
+      !_disposed &&
+      !_isSubmitting &&
+      _createdReport == null &&
+      _validate() == null;
+
+  // Aggiorna la motivazione inserita dall'utente.
+  void setReason(String value) {
+    if (_disposed || _isSubmitting || _createdReport != null) {
+      return;
+    }
+
+    _reason = value;
+    _errorMessage = null;
+    notifyListeners();
+  }
 
   /*
-   * Carica una pagina di segnalazioni.
+   * Crea la segnalazione.
    *
-   * Se parte una nuova richiesta prima della fine
-   * della precedente, utilizza solo l'ultima risposta.
+   * Restituisce la risposta del backend in caso
+   * di successo, altrimenti null.
+   *
+   * Evita richieste duplicate dalla stessa schermata.
    */
-  Future<void> load({int page = 0}) async {
-    if (_disposed || page < 0) return;
+  Future<Report?> submit() async {
+    if (_disposed || _isSubmitting || _createdReport != null) {
+      return null;
+    }
 
-    final requestId = ++_requestId;
-    final selectedStatus = _status;
+    final validationError = _validate();
 
-    _isLoading = true;
+    if (validationError != null) {
+      _errorMessage = validationError;
+      notifyListeners();
+      return null;
+    }
+
+    _isSubmitting = true;
     _errorMessage = null;
     notifyListeners();
 
     try {
-      final result = await _getPage(page, selectedStatus);
+      final result = await _repository.create(
+        targetType: targetType,
+        reason: _reason.trim(),
+        groupId: groupId,
+        targetId: targetId,
+      );
 
-      if (_disposed || requestId != _requestId) {
-        return;
-      }
+      if (_disposed) return null;
 
-      _reportsPage = result;
+      _createdReport = result;
+      return result;
     } catch (error) {
-      if (_disposed || requestId != _requestId) {
-        return;
+      if (!_disposed) {
+        _errorMessage = _readError(error);
       }
 
-      _errorMessage = _readError(error);
+      return null;
     } finally {
-      if (!_disposed && requestId == _requestId) {
-        _isLoading = false;
+      if (!_disposed) {
+        _isSubmitting = false;
         notifyListeners();
       }
     }
   }
 
   /*
-   * Cambia il filtro per stato.
+   * Controlla i dati prima dell'invio.
    *
-   * null indica che devono essere mostrate
-   * tutte le segnalazioni.
-   *
-   * Ogni cambio filtro riparte dalla pagina zero.
+   * Il backend ripete le verifiche e applica
+   * le autorizzazioni effettive.
    */
-  Future<void> setStatus(ReportStatus? status) async {
-    if (_disposed || _status == status) return;
+  String? _validate() {
+    final text = _reason.trim();
 
-    _status = status;
-    _reportsPage = null;
-
-    await load();
-  }
-
-  // Passa alla pagina successiva.
-  Future<void> nextPage() async {
-    if (_disposed || _isLoading || !hasNextPage) {
-      return;
+    if (text.isEmpty) {
+      return 'Inserisci una motivazione.';
     }
 
-    await load(page: _reportsPage!.page + 1);
-  }
-
-  // Torna alla pagina precedente.
-  Future<void> previousPage() async {
-    if (_disposed || _isLoading || !hasPreviousPage) {
-      return;
+    if (text.length > 1500) {
+      return 'La motivazione non può superare 1500 caratteri.';
     }
 
-    await load(page: _reportsPage!.page - 1);
+    if (groupId != null && groupId! <= 0) {
+      return 'Gruppo non valido.';
+    }
+
+    if (targetId != null && targetId! <= 0) {
+      return 'Contenuto da segnalare non valido.';
+    }
+
+    if (targetType != ReportTargetType.other && groupId == null) {
+      return 'Gruppo obbligatorio per questa segnalazione.';
+    }
+
+    switch (targetType) {
+      case ReportTargetType.user:
+      case ReportTargetType.message:
+      case ReportTargetType.file:
+        if (targetId == null) {
+          return 'Contenuto da segnalare obbligatorio.';
+        }
+
+      case ReportTargetType.group:
+        if (targetId != null && targetId != groupId) {
+          return 'Gruppo segnalato non valido.';
+        }
+
+      case ReportTargetType.other:
+        if (targetId != null) {
+          return 'La segnalazione generale non prevede un contenuto.';
+        }
+    }
+
+    return null;
   }
 
-  // Aggiorna la pagina attualmente visualizzata.
-  Future<void> refresh() async {
-    if (_disposed) return;
-
-    await load(page: _reportsPage?.page ?? 0);
-  }
-
-  /*
-   * Seleziona l'endpoint corretto in base
-   * alla schermata che utilizza il ViewModel.
-   */
-  Future<ReportPage> _getPage(int page, ReportStatus? status) {
-    return switch (scope) {
-      ReportListScope.mine => _repository.getMine(status: status, page: page),
-
-      ReportListScope.group => _repository.getGroupReports(
-        groupId: groupId!,
-        status: status,
-        page: page,
-      ),
-
-      ReportListScope.admin => _repository.getAdminReports(
-        status: status,
-        page: page,
-      ),
-    };
-  }
-
-  // Traduce gli errori in messaggi per la UI.
+  // Traduce gli errori HTTP in messaggi leggibili.
   String _readError(Object error) {
     if (error is FormatException) {
       return 'Risposta del server non valida.';
@@ -176,34 +170,38 @@ class ReportsViewModel extends ChangeNotifier {
     if (error is DioException) {
       final status = error.response?.statusCode;
 
+      if (status == 400) {
+        return 'Controlla i dati della segnalazione.';
+      }
+
       if (status == 401) {
         return 'Sessione scaduta. Accedi nuovamente.';
       }
 
       if (status == 403) {
-        return 'Non hai i permessi per vedere queste segnalazioni.';
+        return 'Non hai i permessi necessari.';
       }
 
       if (status == 404) {
-        return 'Risorsa non disponibile.';
+        return 'Il contenuto non è più disponibile.';
       }
 
-      if (status == 400) {
-        return 'Parametri di ricerca non validi.';
+      if (status == 409) {
+        return 'Operazione in conflitto con lo stato attuale.';
       }
 
       if (error.response == null) {
-        return 'Impossibile contattare il server.';
+        return 'Connessione interrotta. Verifica nelle tue '
+            'segnalazioni prima di riprovare.';
       }
     }
 
-    return 'Impossibile caricare le segnalazioni.';
+    return 'Impossibile inviare la segnalazione.';
   }
 
   @override
   void dispose() {
     _disposed = true;
-    _requestId++;
     super.dispose();
   }
 }

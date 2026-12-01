@@ -15,6 +15,11 @@ abstract final class AppRoutes {
   static const pomodoro = '/pomodoro';
   static const profile = '/profile';
   static const admin = '$profile/admin';
+  // Segnalazioni personali.
+  static const myReports = '$profile/reports';
+  static const newReport = '$myReports/new';
+// Dettaglio di una segnalazione.
+  static String myReport(int reportId) => '$myReports/$reportId';
   static const register = '/register';
   // Piano di studio condiviso del gruppo.
   static String groupPlan(int groupId) => '${groupDashboard(groupId)}/plan';

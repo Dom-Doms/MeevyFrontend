@@ -1,207 +1,172 @@
-import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 
-import '../../data/models/report.dart';
-import '../../data/models/report_types.dart';
-import '../../data/repositories/report_repository.dart';
+import '../view_models/report_form_view_model.dart';
 
 /*
- * Gestisce il form di creazione di una segnalazione.
+ * Schermata per inviare una segnalazione.
  *
- * Il tipo e il contenuto segnalato vengono
- * stabiliti dalla schermata di provenienza.
- *
- * L'utente deve inserire soltanto la motivazione.
+ * Il tipo e il contenuto segnalato sono già
+ * definiti dal ViewModel della schermata.
  */
-class ReportFormViewModel extends ChangeNotifier {
-  final ReportRepository _repository;
+class ReportFormScreen extends StatelessWidget {
+  final String? targetLabel;
 
-  final ReportTargetType targetType;
-  final int? groupId;
-  final int? targetId;
-
-  ReportFormViewModel(
-    this._repository, {
-    required this.targetType,
-    this.groupId,
-    this.targetId,
-  });
-
-  String _reason = '';
-
-  bool _isSubmitting = false;
-  bool _disposed = false;
-
-  String? _errorMessage;
-  Report? _createdReport;
-
-  String get reason => _reason;
-
-  bool get isSubmitting => _isSubmitting;
-  String? get errorMessage => _errorMessage;
-
-  Report? get createdReport => _createdReport;
-
-  bool get canSubmit =>
-      !_disposed &&
-      !_isSubmitting &&
-      _createdReport == null &&
-      _validate() == null;
-
-  // Aggiorna la motivazione inserita dall'utente.
-  void setReason(String value) {
-    if (_disposed || _isSubmitting || _createdReport != null) {
-      return;
-    }
-
-    _reason = value;
-    _errorMessage = null;
-    notifyListeners();
-  }
-
-  /*
-   * Crea la segnalazione.
-   *
-   * Restituisce la risposta del backend in caso
-   * di successo, altrimenti null.
-   *
-   * Evita richieste duplicate dalla stessa schermata.
-   */
-  Future<Report?> submit() async {
-    if (_disposed || _isSubmitting || _createdReport != null) {
-      return null;
-    }
-
-    final validationError = _validate();
-
-    if (validationError != null) {
-      _errorMessage = validationError;
-      notifyListeners();
-      return null;
-    }
-
-    _isSubmitting = true;
-    _errorMessage = null;
-    notifyListeners();
-
-    try {
-      final result = await _repository.create(
-        targetType: targetType,
-        reason: _reason.trim(),
-        groupId: groupId,
-        targetId: targetId,
-      );
-
-      if (_disposed) return null;
-
-      _createdReport = result;
-      return result;
-    } catch (error) {
-      if (!_disposed) {
-        _errorMessage = _readError(error);
-      }
-
-      return null;
-    } finally {
-      if (!_disposed) {
-        _isSubmitting = false;
-        notifyListeners();
-      }
-    }
-  }
-
-  /*
-   * Controlla i dati prima dell'invio.
-   *
-   * Il backend ripete le verifiche e applica
-   * le autorizzazioni effettive.
-   */
-  String? _validate() {
-    final text = _reason.trim();
-
-    if (text.isEmpty) {
-      return 'Inserisci una motivazione.';
-    }
-
-    if (text.length > 1500) {
-      return 'La motivazione non può superare 1500 caratteri.';
-    }
-
-    if (groupId != null && groupId! <= 0) {
-      return 'Gruppo non valido.';
-    }
-
-    if (targetId != null && targetId! <= 0) {
-      return 'Contenuto da segnalare non valido.';
-    }
-
-    if (targetType != ReportTargetType.other && groupId == null) {
-      return 'Gruppo obbligatorio per questa segnalazione.';
-    }
-
-    switch (targetType) {
-      case ReportTargetType.user:
-      case ReportTargetType.message:
-      case ReportTargetType.file:
-        if (targetId == null) {
-          return 'Contenuto da segnalare obbligatorio.';
-        }
-
-      case ReportTargetType.group:
-        if (targetId != null && targetId != groupId) {
-          return 'Gruppo segnalato non valido.';
-        }
-
-      case ReportTargetType.other:
-        if (targetId != null) {
-          return 'La segnalazione generale non prevede un contenuto.';
-        }
-    }
-
-    return null;
-  }
-
-  // Traduce gli errori HTTP in messaggi leggibili.
-  String _readError(Object error) {
-    if (error is FormatException) {
-      return 'Risposta del server non valida.';
-    }
-
-    if (error is DioException) {
-      final status = error.response?.statusCode;
-
-      if (status == 400) {
-        return 'Controlla i dati della segnalazione.';
-      }
-
-      if (status == 401) {
-        return 'Sessione scaduta. Accedi nuovamente.';
-      }
-
-      if (status == 403) {
-        return 'Non hai i permessi necessari.';
-      }
-
-      if (status == 404) {
-        return 'Il contenuto non è più disponibile.';
-      }
-
-      if (status == 409) {
-        return 'Operazione in conflitto con lo stato attuale.';
-      }
-
-      if (error.response == null) {
-        return 'Connessione interrotta. Verifica nelle tue '
-            'segnalazioni prima di riprovare.';
-      }
-    }
-
-    return 'Impossibile inviare la segnalazione.';
-  }
+  const ReportFormScreen({super.key, this.targetLabel});
 
   @override
-  void dispose() {
-    _disposed = true;
-    super.dispose();
+  Widget build(BuildContext context) {
+    final vm = context.watch<ReportFormViewModel>();
+    final theme = Theme.of(context);
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Nuova segnalazione')),
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 600),
+            child: vm.createdReport != null
+                ? _buildSuccess(context, vm)
+                : ListView(
+                    padding: const EdgeInsets.all(20),
+                    children: [
+                      Icon(
+                        Icons.report_outlined,
+                        size: 48,
+                        color: theme.colorScheme.primary,
+                      ),
+
+                      const SizedBox(height: 16),
+
+                      Text(
+                        'Invia una segnalazione',
+                        style: theme.textTheme.titleLarge,
+                        textAlign: TextAlign.center,
+                      ),
+
+                      const SizedBox(height: 8),
+
+                      const Text(
+                        'Descrivi il problema in modo chiaro. '
+                        'La segnalazione sarà esaminata '
+                        'dai responsabili competenti.',
+                        textAlign: TextAlign.center,
+                      ),
+
+                      const SizedBox(height: 24),
+
+                      Card(
+                        elevation: 0,
+                        child: ListTile(
+                          leading: const Icon(Icons.flag_outlined),
+                          title: Text(vm.targetType.label),
+                          subtitle: targetLabel == null
+                              ? null
+                              : Text(targetLabel!),
+                        ),
+                      ),
+
+                      const SizedBox(height: 20),
+
+                      TextField(
+                        enabled: !vm.isSubmitting,
+                        maxLength: 1500,
+                        minLines: 4,
+                        maxLines: 7,
+                        textCapitalization: TextCapitalization.sentences,
+                        decoration: const InputDecoration(
+                          labelText: 'Motivazione',
+                          hintText: 'Descrivi il problema...',
+                          border: OutlineInputBorder(),
+                          alignLabelWithHint: true,
+                        ),
+                        onChanged: vm.setReason,
+                      ),
+
+                      if (vm.errorMessage != null) ...[
+                        const SizedBox(height: 12),
+                        Text(
+                          vm.errorMessage!,
+                          style: TextStyle(color: theme.colorScheme.error),
+                        ),
+                      ],
+
+                      if (vm.isSubmitting) ...[
+                        const SizedBox(height: 12),
+                        const LinearProgressIndicator(),
+                      ],
+
+                      const SizedBox(height: 20),
+
+                      FilledButton.icon(
+                        onPressed: vm.canSubmit
+                            ? () async {
+                                await vm.submit();
+                              }
+                            : null,
+                        icon: const Icon(Icons.send_outlined),
+                        label: Text(
+                          vm.isSubmitting
+                              ? 'Invio in corso...'
+                              : 'Invia segnalazione',
+                        ),
+                      ),
+                    ],
+                  ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  // Mostra la conferma dopo la risposta del backend.
+  Widget _buildSuccess(BuildContext context, ReportFormViewModel vm) {
+    final report = vm.createdReport!;
+
+    return ListView(
+      padding: const EdgeInsets.all(24),
+      children: [
+        const SizedBox(height: 60),
+
+        Icon(
+          Icons.check_circle_outline,
+          size: 72,
+          color: Theme.of(context).colorScheme.primary,
+        ),
+
+        const SizedBox(height: 20),
+
+        Text(
+          'Segnalazione inviata',
+          style: Theme.of(context).textTheme.headlineSmall,
+          textAlign: TextAlign.center,
+        ),
+
+        const SizedBox(height: 16),
+
+        Text(
+          'La segnalazione #${report.id} '
+          'è stata registrata correttamente.',
+          textAlign: TextAlign.center,
+        ),
+
+        const SizedBox(height: 12),
+
+        const Text(
+          'Puoi consultarne lo stato nella '
+          'sezione Le mie segnalazioni.',
+          textAlign: TextAlign.center,
+        ),
+
+        const SizedBox(height: 24),
+
+        if (context.canPop())
+          FilledButton(
+            onPressed: () => context.pop(true),
+            child: const Text('Torna indietro'),
+          ),
+      ],
+    );
   }
 }

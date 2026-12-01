@@ -234,6 +234,41 @@ class ProfileScreen extends StatelessWidget {
           ),
 
           // Accesso riservato agli amministratori.
+
+          // Accesso alle segnalazioni personali.
+          const SizedBox(height: 28),
+
+          Text('Segnalazioni', style: Theme.of(context).textTheme.titleLarge),
+
+          const SizedBox(height: 12),
+
+          Card(
+            elevation: 0,
+            child: Column(
+              children: [
+                ListTile(
+                  leading: const Icon(Icons.report_outlined),
+                  title: const Text('Le mie segnalazioni'),
+                  subtitle: const Text(
+                    'Consulta lo stato delle segnalazioni inviate',
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => context.push(AppRoutes.myReports),
+                ),
+
+                const Divider(height: 1, indent: 64),
+
+                ListTile(
+                  leading: const Icon(Icons.flag_outlined),
+                  title: const Text('Segnala un problema'),
+                  subtitle: const Text('Invia una segnalazione generale'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => context.push(AppRoutes.newReport),
+                ),
+              ],
+            ),
+          ),
+
           if (profile.platformRole == PlatformRole.admin) ...[
             const SizedBox(height: 20),
 

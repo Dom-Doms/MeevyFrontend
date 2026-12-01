@@ -13,6 +13,14 @@ import '../../features/auth/presentation/view_models/login_view_model.dart';
 import '../../features/admin/data/repositories/admin_repository.dart';
 import '../../features/admin/presentation/screens/admin_screen.dart';
 import '../../features/admin/presentation/view_models/admin_view_model.dart';
+import '../../features/report/data/models/report_types.dart';
+import '../../features/report/data/repositories/report_repository.dart';
+import '../../features/report/presentation/view_models/reports_view_model.dart';
+import '../../features/report/presentation/view_models/report_form_view_model.dart';
+import '../../features/report/presentation/view_models/report_detail_view_model.dart';
+import '../../features/report/presentation/screens/reports_screen.dart';
+import '../../features/report/presentation/screens/report_form_screen.dart';
+import '../../features/report/presentation/screens/report_detail_screen.dart';
 import '../../features/pomodoro/presentation/screens/guest_pomodoro_screen.dart';
 import '../../features/pomodoro/presentation/screens/pomodoro_screen.dart';
 import '../../features/pomodoro/presentation/view_models/pomodoro_view_model.dart';
@@ -195,6 +203,66 @@ abstract final class AppRouter {
                           child: const AdminScreen(),
                         );
                       },
+                    ),
+
+                    GoRoute(
+                      path: 'reports',
+                      builder: (context, state) {
+                        return ChangeNotifierProvider(
+                          create: (context) => ReportsViewModel(
+                            ReportRepository(context.read<Dio>()),
+                            scope: ReportListScope.mine,
+                          )..load(),
+                          child: ReportsScreen(
+                            onOpenReport: (report) {
+                              context.push(AppRoutes.myReport(report.id));
+                            },
+                          ),
+                        );
+                      },
+                      routes: [
+                        // Form per una segnalazione generale.
+                        GoRoute(
+                          path: 'new',
+                          builder: (context, state) {
+                            return ChangeNotifierProvider(
+                              create: (context) => ReportFormViewModel(
+                                ReportRepository(context.read<Dio>()),
+                                targetType: ReportTargetType.other,
+                              ),
+                              child: const ReportFormScreen(
+                                targetLabel: 'Problema generale',
+                              ),
+                            );
+                          },
+                        ),
+
+                        // Dettaglio di una segnalazione personale.
+                        GoRoute(
+                          path: ':reportId',
+                          builder: (context, state) {
+                            final reportId = int.tryParse(
+                              state.pathParameters['reportId'] ?? '',
+                            );
+
+                            if (reportId == null || reportId <= 0) {
+                              return const Scaffold(
+                                body: Center(
+                                  child: Text('Segnalazione non valida.'),
+                                ),
+                              );
+                            }
+
+                            return ChangeNotifierProvider(
+                              create: (context) => ReportDetailViewModel(
+                                ReportRepository(context.read<Dio>()),
+                                reportId: reportId,
+                              )..load(),
+                              child: const ReportDetailScreen(),
+                            );
+                          },
+                        ),
+                      ],
                     ),
                   ],
                 ),
