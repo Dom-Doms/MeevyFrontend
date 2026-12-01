@@ -5,6 +5,7 @@ import '../../../plan/data/models/plan_item.dart';
 import '../../data/models/calendar_event.dart';
 import '../../data/models/group_calendar.dart';
 import '../../data/repositories/calendar_repository.dart';
+import '../../data/models/create_session_request.dart';
 
 /*
  * Gestisce lo stato del Calendario condiviso.
@@ -26,6 +27,8 @@ class CalendarViewModel extends ChangeNotifier {
   bool _isLoading = false;
   bool _disposed = false;
   String? _errorMessage;
+  bool _isSaving = false;
+  String? _actionError;
 
   // Identifica l'ultima richiesta HTTP avviata.
   int _requestId = 0;
@@ -52,6 +55,8 @@ class CalendarViewModel extends ChangeNotifier {
   List<CalendarEvent> get events => _calendar?.events ?? const [];
 
   List<PlanItem> get items => _calendar?.items ?? const [];
+  bool get isSaving => _isSaving;
+  String? get actionError => _actionError;
 
   /*
    * Carica gli elementi del mese corrente.
@@ -102,6 +107,89 @@ class CalendarViewModel extends ChangeNotifier {
         notifyListeners();
       }
     }
+  }
+
+  /*
+ * Crea una sessione del gruppo.
+ *
+ * Se la creazione riesce, aggiorna il Calendario
+ * e seleziona il giorno della nuova sessione.
+ *
+ * Il caricamento successivo è distinto dalla POST:
+ * un eventuale errore della GET non significa
+ * che la sessione non sia stata creata.
+ */
+  Future<bool> createSession(CreateSessionRequest request) async {
+    if (_disposed || _isSaving || _isLoading) {
+      return false;
+    }
+
+    _isSaving = true;
+    _actionError = null;
+    notifyListeners();
+
+    CalendarEvent created;
+
+    try {
+      created = await _repository.createSession(
+        groupId: groupId,
+        request: request,
+      );
+    } on DioException catch (error) {
+      if (!_disposed) {
+        final status = error.response?.statusCode;
+
+        if (status == 401) {
+          _actionError = 'Sessione di accesso non valida.';
+        } else if (status == 403 || status == 404) {
+          _actionError = 'Non puoi creare sessioni in questo gruppo.';
+        } else if (status == 400 || status == 409) {
+          _actionError = 'Configurazione non valida o sessione non consentita.';
+        } else if (error.response == null) {
+          _actionError = 'Impossibile contattare il server.';
+        } else {
+          _actionError = 'Impossibile creare la sessione.';
+        }
+      }
+
+      return false;
+    } on FormatException {
+      if (!_disposed) {
+        _actionError =
+            'Sessione inviata, ma risposta del server non valida. '
+            'Controlla il calendario prima di riprovare.';
+      }
+      return false;
+    } catch (_) {
+      if (!_disposed) {
+        _actionError =
+            'Esito della creazione incerto. '
+            'Controlla il calendario prima di riprovare.';
+      }
+      return false;
+    } finally {
+      if (!_disposed) {
+        _isSaving = false;
+        notifyListeners();
+      }
+    }
+
+    if (_disposed) return false;
+
+    final start = created.scheduledStartAt?.toLocal();
+
+    if (start != null) {
+      _visibleMonth = DateTime(start.year, start.month);
+      _selectedDay = DateTime(start.year, start.month, start.day);
+
+      _calendar = null;
+    }
+
+    // La creazione è già riuscita.
+    // Non ripetiamo la POST se il refresh fallisce.
+    await load();
+
+    return !_disposed;
   }
 
   /*

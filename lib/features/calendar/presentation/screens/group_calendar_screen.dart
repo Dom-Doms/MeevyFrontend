@@ -8,6 +8,7 @@ import '../../data/models/calendar_event.dart';
 import '../view_models/calendar_view_model.dart';
 import '../widgets/calendar_entry_tile.dart';
 import '../widgets/calendar_month_grid.dart';
+import '../widgets/session_form.dart';
 
 /*
  * Calendario del gruppo.
@@ -61,6 +62,11 @@ class GroupCalendarScreen extends StatelessWidget {
     final items = vm.selectedItems;
 
     return Scaffold(
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: vm.isSaving ? null : () => _openCreateSession(context, vm),
+        icon: const Icon(Icons.add),
+        label: const Text('Nuova sessione'),
+      ),
       appBar: AppBar(
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -224,6 +230,38 @@ class GroupCalendarScreen extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+
+  /*
+ * Apre il form di creazione.
+ *
+ * Il ViewModel del Calendario è condiviso con
+ * la modale, senza crearne una seconda istanza.
+ */
+  Future<void> _openCreateSession(
+    BuildContext context,
+    CalendarViewModel vm,
+  ) async {
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      builder: (sheetContext) {
+        return ChangeNotifierProvider.value(
+          value: vm,
+          child: Padding(
+            padding: EdgeInsets.only(
+              bottom: MediaQuery.viewInsetsOf(sheetContext).bottom,
+            ),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+              child: SessionForm(initialDay: vm.selectedDay),
+            ),
+          ),
+        );
+      },
     );
   }
 

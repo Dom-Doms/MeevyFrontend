@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 
 import '../models/calendar_event.dart';
 import '../models/group_calendar.dart';
+import '../models/create_session_request.dart';
 
 /*
  * Gestisce le richieste HTTP del calendario di gruppo.
@@ -75,6 +76,32 @@ class CalendarRepository {
 
     if (data == null) {
       throw const FormatException('Risposta della sessione non valida.');
+    }
+
+    return CalendarEvent.fromJson(data);
+  }
+
+  /*
+ * Crea una sessione nel calendario del gruppo.
+ *
+ * Il backend seleziona la Strategy sulla base
+ * del tipo contenuto nella richiesta.
+ *
+ * Restituisce l'evento creato, incluso il suo ID.
+ */
+  Future<CalendarEvent> createSession({
+    required int groupId,
+    required CreateSessionRequest request,
+  }) async {
+    final response = await _dio.post<Map<String, dynamic>>(
+      '${_base(groupId)}/events',
+      data: request.toJson(),
+    );
+
+    final data = response.data;
+
+    if (data == null) {
+      throw const FormatException('Risposta della creazione non valida.');
     }
 
     return CalendarEvent.fromJson(data);
