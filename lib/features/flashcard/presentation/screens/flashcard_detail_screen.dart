@@ -6,6 +6,7 @@ import '../../../../app/navigation/app_routes.dart';
 
 import '../../data/models/personal_flashcard.dart';
 import '../view_models/subject_flashcards_view_model.dart';
+import '../widgets/flashcard_shares_section.dart';
 
 /*
  * Pagina di dettaglio di una flashcard personale.
@@ -192,23 +193,11 @@ class FlashcardDetailScreen extends StatelessWidget {
 
             const SizedBox(height: 16),
 
-            /*
-             * Questa sezione è già predisposta
-             * visivamente per le future condivisioni.
-             *
-             * Non mostra gruppi inventati e non contiene
-             * pulsanti collegati a endpoint inesistenti.
-             */
-            const _FlashcardSection(
-              title: 'Condivisa con',
-              content:
-                  'Questa flashcard è personale.\n\n'
-                  'Quando sarà disponibile la condivisione, '
-                  'qui potrai visualizzare i gruppi collegati '
-                  'e gestire le singole condivisioni.',
-              icon: Icons.groups_outlined,
+            // Condivisioni reali della flashcard personale.
+            FlashcardSharesSection(
+              key: ValueKey('flashcard_shares_${card.id}'),
+              cardId: card.id,
             ),
-
             const SizedBox(height: 24),
 
             if (viewModel.isSaving)
