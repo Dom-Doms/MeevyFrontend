@@ -19,6 +19,11 @@ import '../../features/plan/presentation/view_models/plan_view_model.dart';
 import '../../features/plan/presentation/screens/group_plan_screen.dart';
 import '../../features/profile/data/repositories/profile_repository.dart';
 
+//Pomodoro
+import '../../features/pomodoro/data/repositories/group_pomodoro_repository.dart';
+import '../../features/pomodoro/presentation/view_models/group_pomodoro_view_model.dart';
+import '../../features/pomodoro/presentation/screens/group_pomodoro_screen.dart';
+
 abstract final class GroupRoutes {
   static StatefulShellBranch create() {
     return StatefulShellBranch(
@@ -58,11 +63,53 @@ abstract final class GroupRoutes {
                           builder: (context, state) =>
                               _GroupPlanPage(state: state),
                         ),
+
                         // Calendario condiviso.
                         GoRoute(
                           path: 'calendar',
                           builder: (context, state) =>
                               _GroupCalendarPage(state: state),
+
+                          routes: [
+                            /*
+                             * Il timer è una schermata figlia del Calendario.
+                             *
+                             * groupId identifica il gruppo.
+                             * eventId identifica l'evento e il Pomodoro.
+                             */
+                            GoRoute(
+                              path: 'pomodoro/:eventId',
+                              builder: (context, state) {
+                                final groupId = int.tryParse(
+                                  state.pathParameters['groupId'] ?? '',
+                                );
+
+                                final eventId = int.tryParse(
+                                  state.pathParameters['eventId'] ?? '',
+                                );
+
+                                if (groupId == null ||
+                                    groupId <= 0 ||
+                                    eventId == null ||
+                                    eventId <= 0) {
+                                  return const _GroupMessage(
+                                    message: 'Sessione Pomodoro non valida.',
+                                  );
+                                }
+
+                                return ChangeNotifierProvider(
+                                  create: (context) => GroupPomodoroViewModel(
+                                    GroupPomodoroRepository(
+                                      context.read<Dio>(),
+                                    ),
+                                    groupId: groupId,
+                                    eventId: eventId,
+                                  )..load(),
+                                  child: const GroupPomodoroScreen(),
+                                );
+                              },
+                            ),
+                          ],
                         ),
                         GoRoute(
                           path: 'members',

@@ -23,6 +23,10 @@ abstract final class AppRoutes {
   static String groupCalendar(int groupId) =>
       '${groupDashboard(groupId)}/calendar';
 
+  // Timer condiviso associato a un evento del Calendario.
+  static String groupPomodoro(int groupId, int eventId) =>
+      '${groupCalendar(groupId)}/pomodoro/$eventId';
+
   // Navigazione delle materie.
   static String subject(int subjectId) => '$subjects/$subjectId';
 

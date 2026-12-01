@@ -210,7 +210,23 @@ class GroupCalendarScreen extends StatelessWidget {
               for (final event in events)
                 CalendarEventTile(
                   event: event,
-                  onTap: () => _showEventInfo(context, event),
+                  onTap: () async {
+                    if (event.type == CalendarEventType.pomodoro) {
+                      // Apre il timer associato all'evento.
+                      await context.push<void>(
+                        AppRoutes.groupPomodoro(group.id, event.id),
+                      );
+
+                      // Riconcilia lo stato del Calendario al ritorno.
+                      if (context.mounted) {
+                        await vm.load();
+                      }
+                    } else {
+                      // Per ora conserva il dettaglio delle
+                      // sessioni in presenza già esistente.
+                      _showEventInfo(context, event);
+                    }
+                  },
                 ),
 
               // Attività provenienti dal Piano condiviso.
