@@ -18,7 +18,7 @@ abstract final class AppRoutes {
   // Segnalazioni personali.
   static const myReports = '$profile/reports';
   static const newReport = '$myReports/new';
-// Dettaglio di una segnalazione.
+  // Dettaglio di una segnalazione.
   static String myReport(int reportId) => '$myReports/$reportId';
   static const register = '/register';
   // Piano di studio condiviso del gruppo.
@@ -55,6 +55,17 @@ abstract final class AppRoutes {
   // Navigazione dei gruppi.
   static String group(int groupId) => '$groups/$groupId';
 
+  // Segnalazione di un messaggio della chat.
+  static String reportMessage(int groupId, int messageId) =>
+      '${group(groupId)}/report/message/$messageId';
+
+  // Segnalazione di un membro del gruppo.
+  static String reportUser(int groupId, int userId) =>
+      '${group(groupId)}/report/user/$userId';
+
+  // Segnalazione del gruppo stesso.
+  static String reportGroup(int groupId) => '${group(groupId)}/report/group';
+
   static String groupDashboard(int groupId) => '${group(groupId)}/dashboard';
 
   static String groupMembers(int groupId) =>
@@ -62,6 +73,14 @@ abstract final class AppRoutes {
 
   static String groupSettings(int groupId) =>
       '${groupDashboard(groupId)}/settings';
+
+  // Coda di moderazione delle segnalazioni del gruppo.
+  static String groupReports(int groupId) =>
+      '${groupDashboard(groupId)}/reports';
+
+  // Dettaglio di una segnalazione da moderare.
+  static String groupReport(int groupId, int reportId) =>
+      '${groupReports(groupId)}/$reportId';
 
   // Ripasso delle flashcard condivise.
   static String groupFlashcardsReview(int groupId) =>

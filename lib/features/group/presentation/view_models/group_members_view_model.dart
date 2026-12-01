@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../data/models/group_member.dart';
 import '../../data/repositories/groups_repository.dart';
-
+import '../../../profile/data/repositories/profile_repository.dart';
 import '../../data/models/group_invitation.dart';
 import '../../data/models/group_role.dart';
 import '../../data/models/study_group.dart';
@@ -13,7 +13,8 @@ import 'group_error_message.dart';
 
 class GroupMembersViewModel extends ChangeNotifier {
   final GroupsRepository _repository;
-
+  final ProfileRepository? _profileRepository;
+  int? _currentUserId;
   bool _isSaving = false;
   bool _hasLoaded = false;
 
@@ -32,13 +33,24 @@ class GroupMembersViewModel extends ChangeNotifier {
 
   String? _errorMessage;
 
-  GroupMembersViewModel(this._repository, this._group, this._onGroupUpdated);
+  GroupMembersViewModel(
+    this._repository,
+    this._group,
+    this._onGroupUpdated, {
+    ProfileRepository? profileRepository,
+  }) : _profileRepository = profileRepository;
 
   bool get isSaving => _isSaving;
 
   String? get actionError => _actionError;
 
   GroupRole get myRole => _group.myRole;
+
+  int get groupId => _group.id;
+
+  // Anche i membri normali possono segnalare altri utenti.
+  bool canReport(GroupMember member) =>
+      _canAct && _currentUserId != null && member.userId != _currentUserId;
 
   // Le azioni sono consentite soltanto con dati caricati.
   bool get _canAct =>
@@ -106,6 +118,21 @@ class GroupMembersViewModel extends ChangeNotifier {
 
     try {
       await _reloadData();
+
+      // Recupera l'identità una sola volta.
+      // Se fallisce, i membri restano comunque visibili.
+      if (!_disposed && _currentUserId == null && _profileRepository != null) {
+        try {
+          final profile = await _profileRepository.getMe();
+
+          if (!_disposed) {
+            _currentUserId = profile.id;
+          }
+        } catch (_) {
+          // La segnalazione resta disabilitata
+          // finché non conosciamo l'utente corrente.
+        }
+      }
     } catch (error) {
       if (!_disposed) {
         _errorMessage = groupErrorMessage(

@@ -17,14 +17,18 @@ class GroupMember {
     required this.joinedAt,
   });
 
-  String get fullName => '$firstName $lastName';
+  String get fullName {
+    final name = '$firstName $lastName'.trim();
+
+    return name.isEmpty ? 'Utente #$userId' : name;
+  }
 
   // Converte il DTO ricevuto dal backend.
   factory GroupMember.fromJson(Map<String, dynamic> json) {
     return GroupMember(
       userId: json['userId'] as int,
-      firstName: json['firstName'] as String,
-      lastName: json['lastName'] as String,
+      firstName: json['firstName'] as String? ?? '',
+      lastName: json['lastName'] as String? ?? '',
       role: GroupRole.fromJson(json['role'] as String),
       joinedAt: DateTime.parse(json['joinedAt'] as String),
     );

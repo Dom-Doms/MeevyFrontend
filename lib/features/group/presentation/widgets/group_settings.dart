@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-
+import 'package:go_router/go_router.dart';
+import '../../../../app/navigation/app_routes.dart';
 import '../../data/models/group_role.dart';
 import '../../data/models/study_group.dart';
 
@@ -101,6 +102,25 @@ class GroupSettings extends StatelessWidget {
             style: theme.textTheme.bodySmall,
           ),
         ],
+
+        const SizedBox(height: 28),
+
+        Text('Segnalazioni', style: theme.textTheme.titleLarge),
+
+        const SizedBox(height: 12),
+
+        // Qualsiasi membro può segnalare il gruppo.
+        // La segnalazione viene gestita dall'amministrazione.
+        Card(
+          elevation: 0,
+          child: ListTile(
+            leading: const Icon(Icons.flag_outlined),
+            title: const Text('Segnala gruppo'),
+            subtitle: const Text('Invia una segnalazione all’amministrazione'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push(AppRoutes.reportGroup(group.id)),
+          ),
+        ),
       ],
     );
   }
