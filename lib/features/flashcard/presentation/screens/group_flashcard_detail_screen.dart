@@ -3,6 +3,10 @@ import 'package:provider/provider.dart';
 
 import '../view_models/group_flashcards_view_model.dart';
 import '../widgets/subject_picker.dart';
+import 'package:dio/dio.dart';
+
+import '../../data/repositories/lease_repository.dart';
+import '../widgets/flashcard_editor.dart';
 
 /*
  * Dettaglio di una flashcard condivisa.
@@ -46,6 +50,63 @@ class GroupFlashcardDetailScreen extends StatelessWidget {
       ),
     );
   }
+
+
+/*
+ * Apre l'editor protetto dal lease.
+ *
+ * Il backend controlla che l'utente sia
+ * proprietario o Editor autorizzato.
+ */
+  Future<void> _edit(
+      BuildContext context,
+      GroupFlashcardsViewModel vm,
+      ) async {
+    final dio = context.read<Dio>();
+    final leaseRepository = LeaseRepository(dio);
+
+    await FlashcardEditor.open(
+      context: context,
+      cardId: cardId,
+      leaseRepository: leaseRepository,
+
+      // Richiede l'accesso esclusivo alla flashcard.
+      acquire: () => leaseRepository.acquireGroup(
+        groupId: vm.groupId,
+        cardId: cardId,
+      ),
+
+      // Recupera i dati aggiornati dopo
+      // aver acquisito il lease.
+      load: () async {
+        final card = await vm.getById(cardId);
+
+        return (
+        question: card.question,
+        answer: card.answer,
+        version: card.version,
+        );
+      },
+
+      // Invia la modifica al backend.
+      save: (question, answer, version, token) =>
+          vm.update(
+            cardId: cardId,
+            question: question,
+            answer: answer,
+            version: version,
+            token: token,
+          ),
+
+      errorText: () => vm.actionError,
+    );
+
+    // Aggiorna il dettaglio dopo la chiusura dell'editor.
+    if (context.mounted) {
+      await vm.load();
+    }
+  }
+
 
   @override
   Widget build(BuildContext context) {
@@ -154,6 +215,25 @@ class GroupFlashcardDetailScreen extends StatelessWidget {
             ),
 
             const SizedBox(height: 24),
+
+
+            // Il pulsante è visibile soltanto agli utenti
+            // autorizzati a modificare la flashcard.
+            if (card.canEdit) ...[
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  onPressed: vm.isLoading || vm.isSaving
+                      ? null
+                      : () => _edit(context, vm),
+                  icon: const Icon(Icons.edit_outlined),
+                  label: const Text('Modifica flashcard'),
+                ),
+              ),
+
+              const SizedBox(height: 12),
+            ],
+
 
             // Pulsante su una riga separata.
             SizedBox(

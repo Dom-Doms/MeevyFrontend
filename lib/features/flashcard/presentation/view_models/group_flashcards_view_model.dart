@@ -79,6 +79,73 @@ class GroupFlashcardsViewModel extends ChangeNotifier {
   }
 
   /*
+ * Recupera la flashcard aggiornata prima
+ * di iniziare una sessione di modifica.
+ */
+  Future<GroupFlashcard> getById(int cardId) {
+    return _repository.getById(groupId: groupId, cardId: cardId);
+  }
+
+  /*
+ * Salva la modifica usando il token del lease
+ * e la versione recuperata dal backend.
+ */
+  Future<bool> update({
+    required int cardId,
+    required String question,
+    required String answer,
+    required int version,
+    required String token,
+  }) async {
+    if (_disposed || _isLoading || _isSaving) return false;
+
+    _isSaving = true;
+    _actionError = null;
+    notifyListeners();
+
+    try {
+      final updated = await _repository.update(
+        groupId: groupId,
+        cardId: cardId,
+        question: question.trim(),
+        answer: answer.trim(),
+        version: version,
+        token: token,
+      );
+
+      if (_disposed) return false;
+
+      _cards = _cards.map((card) {
+        return card.id == updated.id ? updated : card;
+      }).toList();
+
+      return true;
+    } on DioException catch (error) {
+      if (_disposed) return false;
+
+      _actionError = switch (error.response?.statusCode) {
+        409 => 'Modifica in conflitto o sessione scaduta.',
+        403 => 'Non hai il permesso di modificare questa flashcard.',
+        404 => 'Flashcard non disponibile.',
+        400 => 'Versione o token non validi.',
+        _ => 'Impossibile salvare la modifica.',
+      };
+
+      return false;
+    } catch (_) {
+      if (!_disposed) {
+        _actionError = 'Errore durante la modifica.';
+      }
+      return false;
+    } finally {
+      if (!_disposed) {
+        _isSaving = false;
+        notifyListeners();
+      }
+    }
+  }
+
+  /*
    * Duplica una flashcard condivisa
    * nella materia personale selezionata.
    */

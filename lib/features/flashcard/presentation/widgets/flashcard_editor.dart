@@ -215,6 +215,10 @@ abstract final class FlashcardEditor {
                               if (!dialogContext.mounted) return;
 
                               if (success) {
+                                setDialogState(() {
+                                  saving = false;
+                                });
+
                                 Navigator.pop(dialogContext);
                               } else {
                                 setDialogState(() {

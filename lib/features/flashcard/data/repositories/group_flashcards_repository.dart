@@ -56,6 +56,39 @@ class GroupFlashcardsRepository {
   }
 
   /*
+ * Modifica una flashcard condivisa.
+ *
+ * Il backend controlla permessi Editor,
+ * versione e validità del lease.
+ */
+  Future<GroupFlashcard> update({
+    required int groupId,
+    required int cardId,
+    required String question,
+    required String answer,
+    required int version,
+    required String token,
+  }) async {
+    final response = await _dio.put<Map<String, dynamic>>(
+      '${_base(groupId)}/$cardId',
+      data: {
+        'question': question,
+        'answer': answer,
+        'version': version,
+        'token': token,
+      },
+    );
+
+    final data = response.data;
+
+    if (data == null) {
+      throw const FormatException('Risposta della modifica non valida.');
+    }
+
+    return GroupFlashcard.fromJson(data);
+  }
+
+  /*
    * Duplica una flashcard del gruppo
    * in una materia personale dell'utente.
    *
