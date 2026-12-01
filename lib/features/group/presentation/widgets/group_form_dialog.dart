@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../../data/models/study_group.dart';
@@ -10,14 +9,10 @@ import '../../data/models/study_group.dart';
 class GroupFormDialog extends StatefulWidget {
   final StudyGroup? group;
 
-  const GroupFormDialog({
-    super.key,
-    this.group,
-  });
+  const GroupFormDialog({super.key, this.group});
 
   @override
-  State<GroupFormDialog> createState() =>
-      _GroupFormDialogState();
+  State<GroupFormDialog> createState() => _GroupFormDialogState();
 }
 
 class _GroupFormDialogState extends State<GroupFormDialog> {
@@ -31,9 +26,7 @@ class _GroupFormDialogState extends State<GroupFormDialog> {
     super.initState();
 
     // In modifica mostra i dati attuali del gruppo.
-    _nameController = TextEditingController(
-      text: widget.group?.name ?? '',
-    );
+    _nameController = TextEditingController(text: widget.group?.name ?? '');
 
     _descriptionController = TextEditingController(
       text: widget.group?.description ?? '',
@@ -46,14 +39,10 @@ class _GroupFormDialogState extends State<GroupFormDialog> {
 
     final description = _descriptionController.text.trim();
 
-    Navigator.of(context).pop(
-      (
+    Navigator.of(context).pop((
       name: _nameController.text.trim(),
-      description: description.isEmpty
-          ? null
-          : description,
-      ),
-    );
+      description: description.isEmpty ? null : description,
+    ));
   }
 
   @override
@@ -68,9 +57,7 @@ class _GroupFormDialogState extends State<GroupFormDialog> {
     final isEditing = widget.group != null;
 
     return AlertDialog(
-      title: Text(
-        isEditing ? 'Modifica gruppo' : 'Crea gruppo',
-      ),
+      title: Text(isEditing ? 'Modifica gruppo' : 'Crea gruppo'),
       content: Form(
         key: _formKey,
         child: SingleChildScrollView(
@@ -80,12 +67,9 @@ class _GroupFormDialogState extends State<GroupFormDialog> {
               TextFormField(
                 controller: _nameController,
                 maxLength: 150,
-                decoration: const InputDecoration(
-                  labelText: 'Nome del gruppo',
-                ),
+                decoration: const InputDecoration(labelText: 'Nome del gruppo'),
                 validator: (value) {
-                  if (value == null ||
-                      value.trim().isEmpty) {
+                  if (value == null || value.trim().isEmpty) {
                     return 'Inserisci un nome';
                   }
 
@@ -112,9 +96,7 @@ class _GroupFormDialogState extends State<GroupFormDialog> {
         ),
         FilledButton(
           onPressed: _submit,
-          child: Text(
-            isEditing ? 'Salva' : 'Crea',
-          ),
+          child: Text(isEditing ? 'Salva' : 'Crea'),
         ),
       ],
     );

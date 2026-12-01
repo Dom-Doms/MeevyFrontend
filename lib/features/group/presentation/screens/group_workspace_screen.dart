@@ -1,9 +1,6 @@
-
 import 'package:flutter/material.dart';
 
-
 import '../../data/models/study_group.dart';
-
 
 import 'package:dio/dio.dart';
 import 'package:provider/provider.dart';
@@ -15,7 +12,6 @@ import '../widgets/group_members_view.dart';
 import '../widgets/group_settings.dart';
 
 import '../view_models/groups_view_model.dart';
-
 
 //chat reale
 
@@ -29,16 +25,8 @@ import '../../../chat/data/service/group_chat_socket_service.dart';
 import '../../../chat/presentation/view_models/group_chat_view_model.dart';
 import '../../../chat/presentation/widgets/group_chat_view.dart';
 
-
-
 // Schermate disponibili all'interno del gruppo.
-enum GroupWorkspacePage {
-  chat,
-  dashboard,
-  members,
-  settings,
-}
-
+enum GroupWorkspacePage { chat, dashboard, members, settings }
 
 /*
  * Contenitore delle funzionalità di un gruppo.
@@ -46,12 +34,14 @@ enum GroupWorkspacePage {
  * accedere alla dashboard dalla barra superiore.
  */
 class GroupWorkspaceScreen extends StatelessWidget {
-
   final StudyGroup group;
   final GroupWorkspacePage page;
 
   final VoidCallback onBack;
   final ValueChanged<GroupWorkspacePage> onOpenPage;
+  //plan
+  final VoidCallback onOpenPlan;
+
   final VoidCallback? onEdit;
   final VoidCallback? onLeave;
 
@@ -63,9 +53,8 @@ class GroupWorkspaceScreen extends StatelessWidget {
     required this.onOpenPage,
     required this.onEdit,
     required this.onLeave,
+    required this.onOpenPlan,
   });
-
-
 
   @override
   Widget build(BuildContext context) {
@@ -86,9 +75,7 @@ class GroupWorkspaceScreen extends StatelessWidget {
               onPressed: () {
                 onOpenPage(GroupWorkspacePage.dashboard);
               },
-              icon: const Icon(
-                Icons.dashboard_outlined,
-              ),
+              icon: const Icon(Icons.dashboard_outlined),
             ),
 
           // Accesso rapido alle impostazioni.
@@ -98,9 +85,7 @@ class GroupWorkspaceScreen extends StatelessWidget {
               onPressed: () {
                 onOpenPage(GroupWorkspacePage.settings);
               },
-              icon: const Icon(
-                Icons.settings_outlined,
-              ),
+              icon: const Icon(Icons.settings_outlined),
             ),
         ],
       ),
@@ -108,7 +93,6 @@ class GroupWorkspaceScreen extends StatelessWidget {
       body: _buildPage(),
     );
   }
-
 
   /*
    * Struttura della chat.
@@ -166,8 +150,7 @@ class GroupWorkspaceScreen extends StatelessWidget {
   }
    */
 
-
-// Costruisce il titolo in base alla schermata aperta.
+  // Costruisce il titolo in base alla schermata aperta.
   Widget _buildTitle(BuildContext context) {
     switch (page) {
       case GroupWorkspacePage.chat:
@@ -182,15 +165,10 @@ class GroupWorkspaceScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                group.name,
-                overflow: TextOverflow.ellipsis,
-              ),
+              Text(group.name, overflow: TextOverflow.ellipsis),
               Text(
                 '$memberLabel · Informazioni gruppo',
-                style: Theme.of(context)
-                    .textTheme
-                    .bodySmall,
+                style: Theme.of(context).textTheme.bodySmall,
               ),
             ],
           ),
@@ -198,8 +176,6 @@ class GroupWorkspaceScreen extends StatelessWidget {
 
       case GroupWorkspacePage.dashboard:
         return Text(group.name);
-
-
 
       case GroupWorkspacePage.members:
         return const Text('Membri');
@@ -209,33 +185,28 @@ class GroupWorkspaceScreen extends StatelessWidget {
     }
   }
 
-// Seleziona il contenuto della schermata.
+  // Seleziona il contenuto della schermata.
   Widget _buildPage() {
     switch (page) {
-
       case GroupWorkspacePage.chat:
         return ChangeNotifierProvider(
           key: ValueKey('chat_${group.id}'),
           create: (context) => GroupChatViewModel(
-            GroupChatRepository(
-              context.read<Dio>(),
-            ),
+            GroupChatRepository(context.read<Dio>()),
             GroupChatSocketService(
               authRepository: context.read<AuthRepository>(),
               apiBaseUrl: AppConfig.apiBaseUrl,
             ),
-            ProfileRepository(
-              context.read<Dio>(),
-            ),
+            ProfileRepository(context.read<Dio>()),
             group.id,
           )..initialize(),
           child: const GroupChatView(),
         );
 
-
       case GroupWorkspacePage.dashboard:
         return GroupDashboard(
           group: group,
+          onOpenPlan: onOpenPlan,
           onOpenMembers: () {
             onOpenPage(GroupWorkspacePage.members);
           },
@@ -255,15 +226,8 @@ class GroupWorkspaceScreen extends StatelessWidget {
           child: const GroupMembersView(),
         );
 
-
       case GroupWorkspacePage.settings:
-        return GroupSettings(
-          group: group,
-          onEdit: onEdit,
-          onLeave: onLeave,
-        );
-
+        return GroupSettings(group: group, onEdit: onEdit, onLeave: onLeave);
     }
   }
-
 }

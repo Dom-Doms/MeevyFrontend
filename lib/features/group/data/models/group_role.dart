@@ -1,4 +1,3 @@
-
 //Rappresenta il ruolo dell'utente in un gruppo
 
 enum GroupRole {

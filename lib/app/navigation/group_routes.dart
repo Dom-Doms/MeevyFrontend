@@ -11,6 +11,12 @@ import '../../features/group/presentation/screens/group_workspace_screen.dart';
 import '../../features/group/presentation/view_models/groups_view_model.dart';
 import '../../features/group/presentation/widgets/group_actions.dart';
 
+//PLAN
+import '../../features/plan/data/repositories/plan_repository.dart';
+import '../../features/plan/presentation/view_models/plan_view_model.dart';
+import '../../features/plan/presentation/screens/group_plan_screen.dart';
+import '../../features/profile/data/repositories/profile_repository.dart';
+
 abstract final class GroupRoutes {
   static StatefulShellBranch create() {
     return StatefulShellBranch(
@@ -21,24 +27,21 @@ abstract final class GroupRoutes {
           // chat, dashboard, membri e impostazioni.
           builder: (context, state, child) {
             return ChangeNotifierProvider(
-              create: (context) => GroupsViewModel(
-                GroupsRepository(context.read<Dio>()),
-              )..load(),
+              create: (context) =>
+                  GroupsViewModel(GroupsRepository(context.read<Dio>()))
+                    ..load(),
               child: child,
             );
           },
           routes: [
             GoRoute(
               path: AppRoutes.groups,
-              builder: (context, state) =>
-              const GroupsScreen(),
+              builder: (context, state) => const GroupsScreen(),
               routes: [
                 GoRoute(
                   path: ':groupId',
-                  builder: (context, state) => _GroupPage(
-                    state: state,
-                    page: GroupWorkspacePage.chat,
-                  ),
+                  builder: (context, state) =>
+                      _GroupPage(state: state, page: GroupWorkspacePage.chat),
                   routes: [
                     GoRoute(
                       path: 'dashboard',
@@ -47,21 +50,25 @@ abstract final class GroupRoutes {
                         page: GroupWorkspacePage.dashboard,
                       ),
                       routes: [
+                        // Piano di studio condiviso.
+                        GoRoute(
+                          path: 'plan',
+                          builder: (context, state) =>
+                              _GroupPlanPage(state: state),
+                        ),
                         GoRoute(
                           path: 'members',
-                          builder: (context, state) =>
-                              _GroupPage(
-                                state: state,
-                                page: GroupWorkspacePage.members,
-                              ),
+                          builder: (context, state) => _GroupPage(
+                            state: state,
+                            page: GroupWorkspacePage.members,
+                          ),
                         ),
                         GoRoute(
                           path: 'settings',
-                          builder: (context, state) =>
-                              _GroupPage(
-                                state: state,
-                                page: GroupWorkspacePage.settings,
-                              ),
+                          builder: (context, state) => _GroupPage(
+                            state: state,
+                            page: GroupWorkspacePage.settings,
+                          ),
                         ),
                       ],
                     ),
@@ -82,23 +89,16 @@ class _GroupPage extends StatelessWidget {
   final GoRouterState state;
   final GroupWorkspacePage page;
 
-  const _GroupPage({
-    required this.state,
-    required this.page,
-  });
+  const _GroupPage({required this.state, required this.page});
 
   @override
   Widget build(BuildContext context) {
     final viewModel = context.watch<GroupsViewModel>();
 
-    final groupId = int.tryParse(
-      state.pathParameters['groupId'] ?? '',
-    );
+    final groupId = int.tryParse(state.pathParameters['groupId'] ?? '');
 
     if (groupId == null || groupId <= 0) {
-      return const _GroupMessage(
-        message: 'Gruppo non disponibile.',
-      );
+      return const _GroupMessage(message: 'Gruppo non disponibile.');
     }
 
     final group = viewModel.findById(groupId);
@@ -107,18 +107,13 @@ class _GroupPage extends StatelessWidget {
       if (viewModel.isLoading) {
         return Scaffold(
           appBar: AppBar(),
-          body: const Center(
-            child: CircularProgressIndicator(),
-          ),
+          body: const Center(child: CircularProgressIndicator()),
         );
       }
 
       return _GroupMessage(
-        message: viewModel.errorMessage ??
-            'Gruppo non disponibile.',
-        onRetry: viewModel.errorMessage == null
-            ? null
-            : viewModel.load,
+        message: viewModel.errorMessage ?? 'Gruppo non disponibile.',
+        onRetry: viewModel.errorMessage == null ? null : viewModel.load,
       );
     }
 
@@ -130,68 +125,101 @@ class _GroupPage extends StatelessWidget {
       onBack: () => _goBack(context, group.id),
 
       onOpenPage: (newPage) {
-        context.go(
-          _location(group.id, newPage),
-        );
+        context.go(_location(group.id, newPage));
+      },
+      onOpenPlan: () {
+        context.go(AppRoutes.groupPlan(group.id));
       },
 
       onEdit: viewModel.isSaving || viewModel.isLoading
           ? null
-          : () => GroupActions.save(
-        context,
-        group: group,
-      ),
+          : () => GroupActions.save(context, group: group),
 
       onLeave: viewModel.isSaving || viewModel.isLoading
           ? null
           : () async {
-        final success = await GroupActions.leave(
-          context,
-          group,
-        );
+              final success = await GroupActions.leave(context, group);
 
-        if (success && context.mounted) {
-          context.go(AppRoutes.groups);
-        }
-      },
+              if (success && context.mounted) {
+                context.go(AppRoutes.groups);
+              }
+            },
     );
   }
 
   // Associa ogni schermata alla route corrispondente.
-  String _location(
-      int groupId,
-      GroupWorkspacePage destination,
-      ) {
+  String _location(int groupId, GroupWorkspacePage destination) {
     return switch (destination) {
-      GroupWorkspacePage.chat =>
-          AppRoutes.group(groupId),
+      GroupWorkspacePage.chat => AppRoutes.group(groupId),
 
-      GroupWorkspacePage.dashboard =>
-          AppRoutes.groupDashboard(groupId),
+      GroupWorkspacePage.dashboard => AppRoutes.groupDashboard(groupId),
 
-      GroupWorkspacePage.members =>
-          AppRoutes.groupMembers(groupId),
+      GroupWorkspacePage.members => AppRoutes.groupMembers(groupId),
 
-      GroupWorkspacePage.settings =>
-          AppRoutes.groupSettings(groupId),
+      GroupWorkspacePage.settings => AppRoutes.groupSettings(groupId),
     };
   }
 
   // Ritorna alla pagina precedente nella gerarchia.
   void _goBack(BuildContext context, int groupId) {
     final destination = switch (page) {
-      GroupWorkspacePage.chat =>
-      AppRoutes.groups,
+      GroupWorkspacePage.chat => AppRoutes.groups,
 
-      GroupWorkspacePage.dashboard =>
-          AppRoutes.group(groupId),
+      GroupWorkspacePage.dashboard => AppRoutes.group(groupId),
 
       GroupWorkspacePage.members ||
-      GroupWorkspacePage.settings =>
-          AppRoutes.groupDashboard(groupId),
+      GroupWorkspacePage.settings => AppRoutes.groupDashboard(groupId),
     };
 
     context.go(destination);
+  }
+}
+
+/*
+ * Costruisce la schermata del Piano di studio.
+ *
+ * Riutilizza il GroupsViewModel della ShellRoute.
+ * Ogni gruppo dispone di un proprio PlanViewModel.
+ */
+class _GroupPlanPage extends StatelessWidget {
+  final GoRouterState state;
+
+  const _GroupPlanPage({required this.state});
+
+  @override
+  Widget build(BuildContext context) {
+    final groups = context.watch<GroupsViewModel>();
+
+    final groupId = int.tryParse(state.pathParameters['groupId'] ?? '');
+
+    // Verifica l'identificativo ricevuto dalla route.
+    if (groupId == null || groupId <= 0) {
+      return const _GroupMessage(message: 'Gruppo non disponibile.');
+    }
+
+    final group = groups.findById(groupId);
+
+    if (group == null) {
+      if (groups.isLoading) {
+        return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      }
+
+      return _GroupMessage(
+        message: groups.errorMessage ?? 'Gruppo non disponibile.',
+        onRetry: groups.errorMessage == null ? null : groups.load,
+      );
+    }
+
+    // Il ViewModel viene creato per il gruppo selezionato.
+    return ChangeNotifierProvider(
+      key: ValueKey('plan_${group.id}'),
+      create: (context) => PlanViewModel(
+        PlanRepository(context.read<Dio>()),
+        ProfileRepository(context.read<Dio>()),
+        groupId: group.id,
+      )..load(),
+      child: GroupPlanScreen(group: group),
+    );
   }
 }
 
@@ -201,10 +229,7 @@ class _GroupMessage extends StatelessWidget {
   final String message;
   final VoidCallback? onRetry;
 
-  const _GroupMessage({
-    required this.message,
-    this.onRetry,
-  });
+  const _GroupMessage({required this.message, this.onRetry});
 
   @override
   Widget build(BuildContext context) {
@@ -217,15 +242,10 @@ class _GroupMessage extends StatelessWidget {
             Text(message),
             if (onRetry != null) ...[
               const SizedBox(height: 12),
-              FilledButton(
-                onPressed: onRetry,
-                child: const Text('Riprova'),
-              ),
+              FilledButton(onPressed: onRetry, child: const Text('Riprova')),
             ],
             TextButton(
-              onPressed: () => context.go(
-                AppRoutes.groups,
-              ),
+              onPressed: () => context.go(AppRoutes.groups),
               child: const Text('Torna ai gruppi'),
             ),
           ],

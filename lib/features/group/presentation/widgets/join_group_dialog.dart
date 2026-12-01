@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 /*
@@ -9,12 +8,10 @@ class JoinGroupDialog extends StatefulWidget {
   const JoinGroupDialog({super.key});
 
   @override
-  State<JoinGroupDialog> createState() =>
-      _JoinGroupDialogState();
+  State<JoinGroupDialog> createState() => _JoinGroupDialogState();
 }
 
-class _JoinGroupDialogState
-    extends State<JoinGroupDialog> {
+class _JoinGroupDialogState extends State<JoinGroupDialog> {
   final _formKey = GlobalKey<FormState>();
 
   final _tokenController = TextEditingController();
@@ -22,9 +19,7 @@ class _JoinGroupDialogState
   void _submit() {
     if (!_formKey.currentState!.validate()) return;
 
-    Navigator.of(context).pop(
-      _tokenController.text.trim(),
-    );
+    Navigator.of(context).pop(_tokenController.text.trim());
   }
 
   @override
@@ -43,12 +38,11 @@ class _JoinGroupDialogState
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment:
-            CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Text(
                 'Inserisci il codice di invito '
-                    'che hai ricevuto.',
+                'che hai ricevuto.',
               ),
 
               const SizedBox(height: 16),
@@ -57,13 +51,10 @@ class _JoinGroupDialogState
                 controller: _tokenController,
                 autocorrect: false,
                 enableSuggestions: false,
-                textCapitalization:
-                TextCapitalization.none,
+                textCapitalization: TextCapitalization.none,
                 decoration: const InputDecoration(
                   labelText: 'Codice di invito',
-                  prefixIcon: Icon(
-                    Icons.key_outlined,
-                  ),
+                  prefixIcon: Icon(Icons.key_outlined),
                 ),
                 validator: (value) {
                   final token = value?.trim() ?? '';
@@ -88,10 +79,8 @@ class _JoinGroupDialogState
 
               Text(
                 'Il codice può essere utilizzato '
-                    'una sola volta ed è valido per 24 ore.',
-                style: Theme.of(context)
-                    .textTheme
-                    .bodySmall,
+                'una sola volta ed è valido per 24 ore.',
+                style: Theme.of(context).textTheme.bodySmall,
               ),
             ],
           ),
@@ -106,10 +95,7 @@ class _JoinGroupDialogState
           child: const Text('Annulla'),
         ),
 
-        FilledButton(
-          onPressed: _submit,
-          child: const Text('Unisciti'),
-        ),
+        FilledButton(onPressed: _submit, child: const Text('Unisciti')),
       ],
     );
   }

@@ -1,4 +1,3 @@
-
 /*
  * Rappresenta un invito generato dal backend.
  * Il token permette a un altro utente di unirsi al gruppo.
@@ -14,15 +13,11 @@ class GroupInvitation {
     required this.expiresAt,
   });
 
-  factory GroupInvitation.fromJson(
-      Map<String, dynamic> json,
-      ) {
+  factory GroupInvitation.fromJson(Map<String, dynamic> json) {
     return GroupInvitation(
       groupId: json['groupId'] as int,
       token: json['token'] as String,
-      expiresAt: DateTime.parse(
-        json['expiresAt'] as String,
-      ),
+      expiresAt: DateTime.parse(json['expiresAt'] as String),
     );
   }
 }

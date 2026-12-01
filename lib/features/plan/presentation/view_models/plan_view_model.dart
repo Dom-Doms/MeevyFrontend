@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import '../../data/models/plan.dart';
 import '../../data/models/plan_item.dart';
 import '../../data/repositories/plan_repository.dart';
+import '../../../profile/data/repositories/profile_repository.dart';
 
 /*
  * Gestisce lo stato del piano di studio condiviso.
@@ -13,9 +14,14 @@ import '../../data/repositories/plan_repository.dart';
  */
 class PlanViewModel extends ChangeNotifier {
   final PlanRepository _repository;
+  final ProfileRepository _profileRepository;
   final int groupId;
 
-  PlanViewModel(this._repository, {required this.groupId});
+  PlanViewModel(
+    this._repository,
+    this._profileRepository, {
+    required this.groupId,
+  });
 
   StudyPlan? _plan;
   List<PlanItem> _items = [];
@@ -26,6 +32,9 @@ class PlanViewModel extends ChangeNotifier {
 
   String? _errorMessage;
   String? _saveError;
+  int? _currentUserId;
+
+  int? get currentUserId => _currentUserId;
 
   StudyPlan? get plan => _plan;
   List<PlanItem> get items => List.unmodifiable(_items);
@@ -91,7 +100,19 @@ class PlanViewModel extends ChangeNotifier {
     _errorMessage = null;
     _saveError = null;
     notifyListeners();
+    // Recupera l'identità dell'utente per i permessi UI.
+    // Il fallimento non impedisce di consultare il piano.
+    try {
+      final profile = await _profileRepository.getMe();
 
+      if (_disposed) return;
+
+      _currentUserId = profile.id;
+    } catch (_) {
+      if (_disposed) return;
+
+      _currentUserId = null;
+    }
     try {
       final result = await _repository.getPlan(groupId);
 

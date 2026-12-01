@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -11,22 +10,15 @@ import '../../data/models/group_invitation.dart';
 class GroupInvitationDialog extends StatelessWidget {
   final GroupInvitation invitation;
 
-  const GroupInvitationDialog({
-    super.key,
-    required this.invitation,
-  });
+  const GroupInvitationDialog({super.key, required this.invitation});
 
   @override
   Widget build(BuildContext context) {
-    final localizations = MaterialLocalizations.of(
-      context,
-    );
+    final localizations = MaterialLocalizations.of(context);
 
     final expiration = invitation.expiresAt.toLocal();
 
-    final date = localizations.formatShortDate(
-      expiration,
-    );
+    final date = localizations.formatShortDate(expiration);
 
     final time = localizations.formatTimeOfDay(
       TimeOfDay.fromDateTime(expiration),
@@ -38,12 +30,11 @@ class GroupInvitationDialog extends StatelessWidget {
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment:
-          CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
               'Condividi questo codice con la persona '
-                  'che vuoi invitare nel gruppo.',
+              'che vuoi invitare nel gruppo.',
             ),
 
             const SizedBox(height: 20),
@@ -52,9 +43,7 @@ class GroupInvitationDialog extends StatelessWidget {
               width: double.infinity,
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: Theme.of(context)
-                    .colorScheme
-                    .primaryContainer,
+                color: Theme.of(context).colorScheme.primaryContainer,
                 borderRadius: BorderRadius.circular(12),
               ),
               child: SelectableText(
@@ -74,7 +63,7 @@ class GroupInvitationDialog extends StatelessWidget {
 
             const Text(
               'Il codice può essere utilizzato '
-                  'una sola volta.',
+              'una sola volta.',
             ),
           ],
         ),
@@ -90,21 +79,12 @@ class GroupInvitationDialog extends StatelessWidget {
 
         FilledButton.icon(
           onPressed: () async {
-            await Clipboard.setData(
-              ClipboardData(
-                text: invitation.token,
-              ),
-            );
+            await Clipboard.setData(ClipboardData(text: invitation.token));
 
             if (!context.mounted) return;
 
-            ScaffoldMessenger.of(context)
-                .showSnackBar(
-              const SnackBar(
-                content: Text(
-                  'Codice copiato negli appunti.',
-                ),
-              ),
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Codice copiato negli appunti.')),
             );
           },
           icon: const Icon(Icons.copy),

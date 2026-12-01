@@ -16,23 +16,21 @@ abstract final class AppRoutes {
   static const pomodoro = '/pomodoro';
   static const profile = '/profile';
   static const register = '/register';
+  // Piano di studio condiviso del gruppo.
+  static String groupPlan(int groupId) => '${groupDashboard(groupId)}/plan';
 
-// Navigazione delle materie.
-  static String subject(int subjectId) =>
-      '$subjects/$subjectId';
+  // Navigazione delle materie.
+  static String subject(int subjectId) => '$subjects/$subjectId';
 
   static String flashcard(int subjectId, int flashcardId) =>
       '${subject(subjectId)}/flashcards/$flashcardId';
 
-  static String review(int subjectId) =>
-      '${subject(subjectId)}/review';
+  static String review(int subjectId) => '${subject(subjectId)}/review';
 
-// Navigazione dei gruppi.
-  static String group(int groupId) =>
-      '$groups/$groupId';
+  // Navigazione dei gruppi.
+  static String group(int groupId) => '$groups/$groupId';
 
-  static String groupDashboard(int groupId) =>
-      '${group(groupId)}/dashboard';
+  static String groupDashboard(int groupId) => '${group(groupId)}/dashboard';
 
   static String groupMembers(int groupId) =>
       '${groupDashboard(groupId)}/members';

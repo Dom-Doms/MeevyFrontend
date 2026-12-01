@@ -1,4 +1,3 @@
-
 import 'group_role.dart';
 
 // Rappresenta un utente appartenente ad un gruppo

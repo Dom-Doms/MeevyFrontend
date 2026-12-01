@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
@@ -24,12 +23,9 @@ class GroupsScreen extends StatefulWidget {
 }
 
 class _GroupsScreenState extends State<GroupsScreen> {
-
   // Apre il gruppo mostrando inizialmente la chat.
   void _openGroup(StudyGroup group) {
-    context.go(
-      AppRoutes.group(group.id),
-    );
+    context.go(AppRoutes.group(group.id));
   }
 
   // Mostra il form e delega la creazione a GroupActions.
@@ -51,24 +47,20 @@ class _GroupsScreenState extends State<GroupsScreen> {
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(
-                20, 12, 20, 12,
-              ),
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
               child: MeevyPageHeader(
                 title: 'I miei gruppi',
                 actions: [
                   IconButton(
                     tooltip: 'Unisciti a un gruppo',
-                    onPressed:
-                    viewModel.isLoading || viewModel.isSaving
+                    onPressed: viewModel.isLoading || viewModel.isSaving
                         ? null
                         : _joinGroup,
                     icon: const Icon(Icons.group_add_outlined),
                   ),
                   IconButton(
                     tooltip: 'Aggiorna',
-                    onPressed:
-                    viewModel.isLoading || viewModel.isSaving
+                    onPressed: viewModel.isLoading || viewModel.isSaving
                         ? null
                         : viewModel.load,
                     icon: const Icon(Icons.refresh),
@@ -77,16 +69,13 @@ class _GroupsScreenState extends State<GroupsScreen> {
               ),
             ),
 
-            Expanded(
-              child: _buildGroupList(viewModel),
-            ),
+            Expanded(child: _buildGroupList(viewModel)),
           ],
         ),
       ),
 
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: viewModel.isSaving ||
-            viewModel.isLoading
+        onPressed: viewModel.isSaving || viewModel.isLoading
             ? null
             : () => _showGroupForm(),
         icon: const Icon(Icons.add),
@@ -97,13 +86,10 @@ class _GroupsScreenState extends State<GroupsScreen> {
 
   Widget _buildGroupList(GroupsViewModel viewModel) {
     if (viewModel.isLoading && viewModel.groups.isEmpty) {
-      return const Center(
-        child: CircularProgressIndicator(),
-      );
+      return const Center(child: CircularProgressIndicator());
     }
 
-    if (viewModel.errorMessage != null &&
-        viewModel.groups.isEmpty) {
+    if (viewModel.errorMessage != null && viewModel.groups.isEmpty) {
       return Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -123,25 +109,18 @@ class _GroupsScreenState extends State<GroupsScreen> {
       onRefresh: viewModel.load,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(
-          16, 16, 16, 96,
-        ),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
         children: [
-          if (viewModel.isSaving)
-            const LinearProgressIndicator(),
+          if (viewModel.isSaving) const LinearProgressIndicator(),
 
-          if (viewModel.errorMessage != null)
-            Text(viewModel.errorMessage!),
+          if (viewModel.errorMessage != null) Text(viewModel.errorMessage!),
 
           if (viewModel.groups.isEmpty)
             const Padding(
               padding: EdgeInsets.only(top: 60),
               child: Column(
                 children: [
-                  Icon(
-                    Icons.groups_outlined,
-                    size: 64,
-                  ),
+                  Icon(Icons.groups_outlined, size: 64),
                   SizedBox(height: 16),
                   Text('Non fai ancora parte di gruppi.'),
                   SizedBox(height: 8),
@@ -151,19 +130,17 @@ class _GroupsScreenState extends State<GroupsScreen> {
             ),
 
           ...viewModel.groups.map(
-                (group) => Card(
+            (group) => Card(
               child: ListTile(
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: 16,
                   vertical: 8,
                 ),
-                leading: const CircleAvatar(
-                  child: Icon(Icons.groups_outlined),
-                ),
+                leading: const CircleAvatar(child: Icon(Icons.groups_outlined)),
                 title: Text(group.name),
                 subtitle: Text(
                   '${group.memberCount} membri'
-                      ' · ${group.myRole.label}',
+                  ' · ${group.myRole.label}',
                 ),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => _openGroup(group),
@@ -186,19 +163,14 @@ class _GroupsScreenState extends State<GroupsScreen> {
 
     final viewModel = context.read<GroupsViewModel>();
 
-    final group = await viewModel.acceptInvitation(
-      token,
-    );
+    final group = await viewModel.acceptInvitation(token);
 
     if (!mounted) return;
 
     if (group == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
-            viewModel.saveError ??
-                'Impossibile unirsi al gruppo.',
-          ),
+          content: Text(viewModel.saveError ?? 'Impossibile unirsi al gruppo.'),
         ),
       );
 
@@ -207,12 +179,8 @@ class _GroupsScreenState extends State<GroupsScreen> {
 
     _openGroup(group);
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'Ti sei unito a ${group.name}!',
-        ),
-      ),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text('Ti sei unito a ${group.name}!')));
   }
 }

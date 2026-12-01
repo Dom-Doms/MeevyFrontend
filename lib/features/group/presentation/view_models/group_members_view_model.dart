@@ -1,16 +1,13 @@
-
 import 'package:flutter/foundation.dart';
 
 import '../../data/models/group_member.dart';
 import '../../data/repositories/groups_repository.dart';
-
 
 import '../../data/models/group_invitation.dart';
 import '../../data/models/group_role.dart';
 import '../../data/models/study_group.dart';
 
 import 'group_error_message.dart';
-
 
 //Gestisce il caricamento dei membri di un gruppo
 
@@ -22,14 +19,12 @@ class GroupMembersViewModel extends ChangeNotifier {
 
   String? _actionError;
 
-
   StudyGroup _group;
 
-// Notifica il ViewModel principale quando cambia il gruppo.
+  // Notifica il ViewModel principale quando cambia il gruppo.
   final ValueChanged<StudyGroup> _onGroupUpdated;
 
   int get _groupId => _group.id;
-
 
   List<GroupMember> _members = [];
   bool _isLoading = false;
@@ -37,13 +32,7 @@ class GroupMembersViewModel extends ChangeNotifier {
 
   String? _errorMessage;
 
-
-  GroupMembersViewModel(
-      this._repository,
-      this._group,
-      this._onGroupUpdated,
-      );
-
+  GroupMembersViewModel(this._repository, this._group, this._onGroupUpdated);
 
   bool get isSaving => _isSaving;
 
@@ -51,29 +40,27 @@ class GroupMembersViewModel extends ChangeNotifier {
 
   GroupRole get myRole => _group.myRole;
 
-// Le azioni sono consentite soltanto con dati caricati.
+  // Le azioni sono consentite soltanto con dati caricati.
   bool get _canAct =>
       _hasLoaded &&
-          !_disposed &&
-          !_isLoading &&
-          !_isSaving &&
-          _errorMessage == null;
+      !_disposed &&
+      !_isLoading &&
+      !_isSaving &&
+      _errorMessage == null;
 
- // questi controlli servono a mostrare le operazioni corrette nell'interfaccia.
-// Owner e Moderator possono generare inviti.
+  // questi controlli servono a mostrare le operazioni corrette nell'interfaccia.
+  // Owner e Moderator possono generare inviti.
   bool get canInvite =>
-      _canAct &&
-          (myRole == GroupRole.owner ||
-              myRole == GroupRole.moderator);
+      _canAct && (myRole == GroupRole.owner || myRole == GroupRole.moderator);
 
-// Solo l'Owner può cambiare il ruolo degli altri membri.
+  // Solo l'Owner può cambiare il ruolo degli altri membri.
   bool canChangeRole(GroupMember member) {
     return _canAct &&
         myRole == GroupRole.owner &&
         member.role != GroupRole.owner;
   }
 
-// Verifica se il partecipante può essere espulso.
+  // Verifica se il partecipante può essere espulso.
   bool canRemove(GroupMember member) {
     if (!_canAct) return false;
 
@@ -93,23 +80,20 @@ class GroupMembersViewModel extends ChangeNotifier {
     return false;
   }
 
-// Solo l'Owner può trasferire la proprietà.
+  // Solo l'Owner può trasferire la proprietà.
   bool canTransferOwnership(GroupMember member) {
     return _canAct &&
         myRole == GroupRole.owner &&
         member.role != GroupRole.owner;
   }
 
-
-  List<GroupMember> get members =>
-      List.unmodifiable(_members);
+  List<GroupMember> get members => List.unmodifiable(_members);
 
   bool get isLoading => _isLoading;
 
   String? get errorMessage => _errorMessage;
 
-
-// Carica le informazioni aggiornate e i membri del gruppo.
+  // Carica le informazioni aggiornate e i membri del gruppo.
   Future<void> load() async {
     if (_isLoading || _isSaving || _disposed) {
       return;
@@ -137,11 +121,9 @@ class GroupMembersViewModel extends ChangeNotifier {
     }
   }
 
-// Recupera dal server sia il gruppo sia i partecipanti.
+  // Recupera dal server sia il gruppo sia i partecipanti.
   Future<void> _reloadData() async {
-    final group = await _repository.getById(
-      _groupId,
-    );
+    final group = await _repository.getById(_groupId);
 
     if (_disposed) return;
 
@@ -150,9 +132,7 @@ class GroupMembersViewModel extends ChangeNotifier {
     // Aggiorna anche l'elenco principale e la dashboard.
     _onGroupUpdated(group);
 
-    final members = await _repository.getMembers(
-      _groupId,
-    );
+    final members = await _repository.getMembers(_groupId);
 
     if (_disposed) return;
 
@@ -161,8 +141,7 @@ class GroupMembersViewModel extends ChangeNotifier {
     _errorMessage = null;
   }
 
-
-/*
+  /*
  * Esegue un'operazione sui partecipanti.
  * Impedisce operazioni simultanee dalla stessa schermata.
  */
@@ -189,7 +168,7 @@ class GroupMembersViewModel extends ChangeNotifier {
         } catch (_) {
           if (!_disposed) {
             _errorMessage =
-            'Operazione completata, ma non è stato '
+                'Operazione completata, ma non è stato '
                 'possibile aggiornare i dati. Riprova.';
           }
         }
@@ -198,16 +177,12 @@ class GroupMembersViewModel extends ChangeNotifier {
       return result;
     } catch (error) {
       if (!_disposed) {
-        _actionError = groupErrorMessage(
-          error,
-          fallback: fallback,
-        );
+        _actionError = groupErrorMessage(error, fallback: fallback);
 
         // Una modifica fallita potrebbe dipendere da dati
         // non aggiornati o da una risposta persa.
         if (refreshAfter) {
-          _errorMessage =
-          'Aggiorna i partecipanti prima di riprovare.';
+          _errorMessage = 'Aggiorna i partecipanti prima di riprovare.';
         }
       }
 
@@ -220,8 +195,7 @@ class GroupMembersViewModel extends ChangeNotifier {
     }
   }
 
-
-// Genera un nuovo codice di invito.
+  // Genera un nuovo codice di invito.
   Future<GroupInvitation?> createInvitation() {
     if (!canInvite) {
       return Future.value(null);
@@ -229,20 +203,14 @@ class GroupMembersViewModel extends ChangeNotifier {
 
     return _execute<GroupInvitation>(
       operation: () {
-        return _repository.createInvitation(
-          _groupId,
-        );
+        return _repository.createInvitation(_groupId);
       },
       fallback: 'Impossibile generare l’invito.',
     );
   }
 
-
-// Promuove un membro o revoca il ruolo di moderatore.
-  Future<bool> changeRole(
-      GroupMember member,
-      GroupRole newRole,
-      ) async {
+  // Promuove un membro o revoca il ruolo di moderatore.
+  Future<bool> changeRole(GroupMember member, GroupRole newRole) async {
     if (!canChangeRole(member) ||
         newRole == GroupRole.owner ||
         newRole == member.role) {
@@ -259,9 +227,7 @@ class GroupMembersViewModel extends ChangeNotifier {
 
         // Usa il DTO restituito dal server.
         _members = _members.map((item) {
-          return item.userId == updated.userId
-              ? updated
-              : item;
+          return item.userId == updated.userId ? updated : item;
         }).toList();
 
         return true;
@@ -273,11 +239,8 @@ class GroupMembersViewModel extends ChangeNotifier {
     return result == true;
   }
 
-
-// Espelle un partecipante rispettando i permessi.
-  Future<bool> removeMember(
-      GroupMember member,
-      ) async {
+  // Espelle un partecipante rispettando i permessi.
+  Future<bool> removeMember(GroupMember member) async {
     if (!canRemove(member)) return false;
 
     final result = await _execute<bool>(
@@ -287,15 +250,11 @@ class GroupMembersViewModel extends ChangeNotifier {
           userId: member.userId,
         );
 
-        _members.removeWhere(
-              (item) => item.userId == member.userId,
-        );
+        _members.removeWhere((item) => item.userId == member.userId);
 
         // Aggiorna subito il riepilogo della dashboard.
         _updateMembership(
-          memberCount: _group.memberCount > 0
-              ? _group.memberCount - 1
-              : 0,
+          memberCount: _group.memberCount > 0 ? _group.memberCount - 1 : 0,
         );
 
         return true;
@@ -307,11 +266,8 @@ class GroupMembersViewModel extends ChangeNotifier {
     return result == true;
   }
 
-
-// Trasferisce la proprietà a un altro partecipante.
-  Future<bool> transferOwnership(
-      GroupMember member,
-      ) async {
+  // Trasferisce la proprietà a un altro partecipante.
+  Future<bool> transferOwnership(GroupMember member) async {
     if (!canTransferOwnership(member)) {
       return false;
     }
@@ -330,9 +286,7 @@ class GroupMembersViewModel extends ChangeNotifier {
        * Aggiorniamo immediatamente i permessi locali,
        * senza attendere il successivo caricamento.
        */
-        _updateMembership(
-          role: GroupRole.member,
-        );
+        _updateMembership(role: GroupRole.member);
 
         _members = _members.map((item) {
           final GroupRole updatedRole;
@@ -363,15 +317,11 @@ class GroupMembersViewModel extends ChangeNotifier {
     return result == true;
   }
 
-
-/*
+  /*
  * Aggiorna la rappresentazione locale del gruppo
  * dopo un'operazione confermata dal backend.
  */
-  void _updateMembership({
-    GroupRole? role,
-    int? memberCount,
-  }) {
+  void _updateMembership({GroupRole? role, int? memberCount}) {
     _group = StudyGroup(
       id: _group.id,
       name: _group.name,
@@ -383,7 +333,6 @@ class GroupMembersViewModel extends ChangeNotifier {
 
     _onGroupUpdated(_group);
   }
-
 
   @override
   void dispose() {

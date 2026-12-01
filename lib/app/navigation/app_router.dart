@@ -16,9 +16,6 @@ import '../../features/pomodoro/presentation/screens/pomodoro_screen.dart';
 import '../../features/pomodoro/presentation/view_models/pomodoro_view_model.dart';
 import '../../features/pomodoro/data/repositories/pomodoro_repository.dart';
 
-
-
-
 import '../../features/profile/presentation/screens/profile_screen.dart';
 import '../../features/profile/presentation/view_models/profile_view_model.dart';
 import '../../features/profile/data/repositories/profile_repository.dart';
@@ -56,8 +53,7 @@ abstract final class AppRouter {
                 : AppRoutes.sessionError;
 
           case SessionStatus.unauthenticated:
-            return location == AppRoutes.login ||
-                location == AppRoutes.register
+            return location == AppRoutes.login || location == AppRoutes.register
                 ? null
                 : AppRoutes.login;
 
@@ -126,9 +122,8 @@ abstract final class AppRouter {
           path: AppRoutes.register,
           builder: (context, state) {
             return ChangeNotifierProvider(
-              create: (context) => RegisterViewModel(
-                context.read<AuthRepository>(),
-              ),
+              create: (context) =>
+                  RegisterViewModel(context.read<AuthRepository>()),
               child: const RegisterScreen(),
             );
           },

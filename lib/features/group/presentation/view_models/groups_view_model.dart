@@ -1,10 +1,7 @@
-
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 
-
 import 'group_error_message.dart';
-
 
 import '../../data/models/study_group.dart';
 import '../../data/repositories/groups_repository.dart';
@@ -97,10 +94,7 @@ class GroupsViewModel extends ChangeNotifier {
       final StudyGroup result;
 
       if (groupId == null) {
-        result = await _repository.create(
-          name: name,
-          description: description,
-        );
+        result = await _repository.create(name: name, description: description);
       } else {
         result = await _repository.update(
           groupId: groupId,
@@ -141,11 +135,8 @@ class GroupsViewModel extends ChangeNotifier {
     }
   }
 
-
-// Accetta un invito e aggiunge il gruppo all'elenco.
-  Future<StudyGroup?> acceptInvitation(
-      String token,
-      ) {
+  // Accetta un invito e aggiunge il gruppo all'elenco.
+  Future<StudyGroup?> acceptInvitation(String token) {
     return _performGroupAction<StudyGroup>(
       request: () => _repository.acceptInvitation(token),
       onSuccess: _upsertGroup,
@@ -153,7 +144,7 @@ class GroupsViewModel extends ChangeNotifier {
     );
   }
 
-// Abbandona il gruppo e lo rimuove dall'elenco.
+  // Abbandona il gruppo e lo rimuove dall'elenco.
   Future<bool> leaveGroup(int groupId) async {
     final result = await _performGroupAction<bool>(
       request: () async {
@@ -161,9 +152,7 @@ class GroupsViewModel extends ChangeNotifier {
         return true;
       },
       onSuccess: (_) {
-        _groups.removeWhere(
-              (group) => group.id == groupId,
-        );
+        _groups.removeWhere((group) => group.id == groupId);
       },
       fallback: 'Impossibile abbandonare il gruppo.',
     );
@@ -171,7 +160,7 @@ class GroupsViewModel extends ChangeNotifier {
     return result == true;
   }
 
-/*
+  /*
  * Esegue un'operazione sui gruppi gestendo
  * salvataggio, errori e aggiornamento dell'interfaccia.
  */
@@ -198,10 +187,7 @@ class GroupsViewModel extends ChangeNotifier {
       return result;
     } catch (error) {
       if (!_disposed) {
-        _saveError = groupErrorMessage(
-          error,
-          fallback: fallback,
-        );
+        _saveError = groupErrorMessage(error, fallback: fallback);
       }
 
       return null;
@@ -213,13 +199,9 @@ class GroupsViewModel extends ChangeNotifier {
     }
   }
 
-
-
-// Inserisce o aggiorna un gruppo nell'elenco locale.
+  // Inserisce o aggiorna un gruppo nell'elenco locale.
   void _upsertGroup(StudyGroup group) {
-    final index = _groups.indexWhere(
-          (item) => item.id == group.id,
-    );
+    final index = _groups.indexWhere((item) => item.id == group.id);
 
     if (index == -1) {
       _groups.add(group);
@@ -228,16 +210,14 @@ class GroupsViewModel extends ChangeNotifier {
     }
   }
 
-/*
+  /*
  * Aggiorna un gruppo già presente nell'elenco
  * usando le informazioni ottenute dal ViewModel dei membri.
  */
   void syncGroup(StudyGroup group) {
     if (_disposed) return;
 
-    final index = _groups.indexWhere(
-          (item) => item.id == group.id,
-    );
+    final index = _groups.indexWhere((item) => item.id == group.id);
 
     // Non reinserisce gruppi eventualmente abbandonati.
     if (index == -1) return;
@@ -246,7 +226,6 @@ class GroupsViewModel extends ChangeNotifier {
 
     notifyListeners();
   }
-
 
   @override
   void dispose() {

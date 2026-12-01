@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../../data/models/study_group.dart';
@@ -11,12 +10,14 @@ class GroupDashboard extends StatelessWidget {
   final StudyGroup group;
   final VoidCallback onOpenMembers;
   final VoidCallback onOpenSettings;
+  final VoidCallback onOpenPlan;
 
   const GroupDashboard({
     super.key,
     required this.group,
     required this.onOpenMembers,
     required this.onOpenSettings,
+    required this.onOpenPlan,
   });
 
   @override
@@ -43,50 +44,49 @@ class GroupDashboard extends StatelessWidget {
 
         // Card principale del piano di studio.
         Card(
+          clipBehavior: Clip.antiAlias,
           margin: EdgeInsets.zero,
           elevation: 0,
           color: colors.primaryContainer,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
           ),
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              crossAxisAlignment:
-              CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Icon(
-                      Icons.assignment_outlined,
-                      color: colors.onPrimaryContainer,
-                      size: 28,
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        'Piano di studio',
-                        style: theme.textTheme.titleLarge
-                            ?.copyWith(
-                          color: colors.onPrimaryContainer,
-                          fontWeight: FontWeight.w600,
+          child: InkWell(
+            onTap: onOpenPlan,
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.assignment_outlined,
+                        color: colors.onPrimaryContainer,
+                        size: 28,
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          'Piano di studio',
+                          style: theme.textTheme.titleLarge?.copyWith(
+                            color: colors.onPrimaryContainer,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  'Organizza le attività di studio '
-                      'insieme al tuo gruppo.',
-                  style: theme.textTheme.bodyMedium
-                      ?.copyWith(
-                    color: colors.onPrimaryContainer,
+                    ],
                   ),
-                ),
-                const SizedBox(height: 16),
-                const Text('Funzionalità in arrivo'),
-              ],
+                  const SizedBox(height: 16),
+                  Text(
+                    'Organizza le attività di studio '
+                    'insieme al tuo gruppo.',
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: colors.onPrimaryContainer,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -100,16 +100,11 @@ class GroupDashboard extends StatelessWidget {
           color: Colors.white,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
-            side: BorderSide(
-              color: colors.outlineVariant,
-            ),
+            side: BorderSide(color: colors.outlineVariant),
           ),
           child: const ListTile(
             contentPadding: EdgeInsets.all(16),
-            leading: Icon(
-              Icons.event_available_outlined,
-              size: 32,
-            ),
+            leading: Icon(Icons.event_available_outlined, size: 32),
             title: Text('Prossima scadenza'),
             subtitle: Text('Funzionalità in arrivo'),
           ),
@@ -233,42 +228,31 @@ class _DashboardTile extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: borderRadius,
-        side: BorderSide(
-          color: colors.outlineVariant,
-        ),
+        side: BorderSide(color: colors.outlineVariant),
       ),
       child: InkWell(
         onTap: onTap,
         borderRadius: borderRadius,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(
-            minHeight: 160,
-          ),
+          constraints: const BoxConstraints(minHeight: 160),
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: Column(
-              crossAxisAlignment:
-              CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
                     color: colors.primaryContainer,
-                    borderRadius:
-                    BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(12),
                   ),
-                  child: Icon(
-                    icon,
-                    size: 26,
-                    color: colors.onPrimaryContainer,
-                  ),
+                  child: Icon(icon, size: 26, color: colors.onPrimaryContainer),
                 ),
                 const SizedBox(height: 12),
 
                 Text(
                   title,
-                  style: theme.textTheme.titleMedium
-                      ?.copyWith(
+                  style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -277,8 +261,7 @@ class _DashboardTile extends StatelessWidget {
 
                 Text(
                   description,
-                  style: theme.textTheme.bodySmall
-                      ?.copyWith(
+                  style: theme.textTheme.bodySmall?.copyWith(
                     color: colors.onSurfaceVariant,
                   ),
                 ),
@@ -287,8 +270,7 @@ class _DashboardTile extends StatelessWidget {
                   const SizedBox(height: 8),
                   Text(
                     'In arrivo',
-                    style: theme.textTheme.labelSmall
-                        ?.copyWith(
+                    style: theme.textTheme.labelSmall?.copyWith(
                       color: colors.outline,
                     ),
                   ),

@@ -8,11 +8,10 @@ import 'group_form_dialog.dart';
 abstract final class GroupActions {
   // Crea o modifica un gruppo utilizzando lo stesso form.
   static Future<StudyGroup?> save(
-      BuildContext context, {
-        StudyGroup? group,
-      }) async {
-    final result = await showDialog<
-        ({String name, String? description})>(
+    BuildContext context, {
+    StudyGroup? group,
+  }) async {
+    final result = await showDialog<({String name, String? description})>(
       context: context,
       builder: (_) => GroupFormDialog(group: group),
     );
@@ -37,31 +36,22 @@ abstract final class GroupActions {
   }
 
   // Richiede conferma e delega l'uscita al ViewModel.
-  static Future<bool> leave(
-      BuildContext context,
-      StudyGroup group,
-      ) async {
+  static Future<bool> leave(BuildContext context, StudyGroup group) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: const Text('Abbandona gruppo'),
         content: Text(
           'Vuoi abbandonare il gruppo ${group.name}? '
-              'Per rientrare avrai bisogno di un nuovo invito.',
+          'Per rientrare avrai bisogno di un nuovo invito.',
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(
-              dialogContext,
-              false,
-            ),
+            onPressed: () => Navigator.pop(dialogContext, false),
             child: const Text('Annulla'),
           ),
           FilledButton(
-            onPressed: () => Navigator.pop(
-              dialogContext,
-              true,
-            ),
+            onPressed: () => Navigator.pop(dialogContext, true),
             child: const Text('Abbandona'),
           ),
         ],
@@ -82,25 +72,16 @@ abstract final class GroupActions {
       _showError(context, viewModel.saveError);
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Hai abbandonato il gruppo.'),
-        ),
+        const SnackBar(content: Text('Hai abbandonato il gruppo.')),
       );
     }
 
     return success;
   }
 
-  static void _showError(
-      BuildContext context,
-      String? message,
-      ) {
+  static void _showError(BuildContext context, String? message) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          message ?? 'Operazione non completata.',
-        ),
-      ),
+      SnackBar(content: Text(message ?? 'Operazione non completata.')),
     );
   }
 }

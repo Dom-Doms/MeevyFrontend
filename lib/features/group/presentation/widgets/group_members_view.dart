@@ -1,23 +1,14 @@
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../data/models/group_role.dart';
 import '../view_models/group_members_view_model.dart';
 
-
 import '../../data/models/group_member.dart';
 import 'group_invitation_dialog.dart';
 
-
 // Operazioni selezionabili dal menu di un partecipante.
-enum _MemberAction {
-  promote,
-  demote,
-  remove,
-  transfer,
-}
-
+enum _MemberAction { promote, demote, remove, transfer }
 
 /*
  * Mostra i partecipanti del gruppo
@@ -42,30 +33,22 @@ class GroupMembersView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final viewModel =
-    context.watch<GroupMembersViewModel>();
+    final viewModel = context.watch<GroupMembersViewModel>();
 
     final theme = Theme.of(context);
 
-    if (viewModel.isLoading &&
-        viewModel.members.isEmpty) {
-      return const Center(
-        child: CircularProgressIndicator(),
-      );
+    if (viewModel.isLoading && viewModel.members.isEmpty) {
+      return const Center(child: CircularProgressIndicator());
     }
 
-    if (viewModel.errorMessage != null &&
-        viewModel.members.isEmpty) {
+    if (viewModel.errorMessage != null && viewModel.members.isEmpty) {
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                viewModel.errorMessage!,
-                textAlign: TextAlign.center,
-              ),
+              Text(viewModel.errorMessage!, textAlign: TextAlign.center),
               const SizedBox(height: 16),
               FilledButton(
                 onPressed: viewModel.load,
@@ -83,8 +66,7 @@ class GroupMembersView extends StatelessWidget {
       onRefresh: viewModel.load,
       child: ListView(
         padding: const EdgeInsets.all(16),
-        physics:
-        const AlwaysScrollableScrollPhysics(),
+        physics: const AlwaysScrollableScrollPhysics(),
         children: [
           Text(
             members.length == 1
@@ -108,44 +90,28 @@ class GroupMembersView extends StatelessWidget {
             const SizedBox(height: 16),
           ],
 
-
-
           // indicatore di caricamento.
           if (viewModel.isLoading || viewModel.isSaving)
             const LinearProgressIndicator(),
 
-          if (viewModel.errorMessage != null)
-            Text(viewModel.errorMessage!),
+          if (viewModel.errorMessage != null) Text(viewModel.errorMessage!),
 
           ...members.map(
-                (member) => Card(
-              margin: const EdgeInsets.only(
-                bottom: 8,
-              ),
+            (member) => Card(
+              margin: const EdgeInsets.only(bottom: 8),
               child: ListTile(
-                contentPadding:
-                const EdgeInsets.symmetric(
+                contentPadding: const EdgeInsets.symmetric(
                   horizontal: 16,
                   vertical: 8,
                 ),
 
-                leading: CircleAvatar(
-                  child: Icon(
-                    _roleIcon(member.role),
-                  ),
-                ),
+                leading: CircleAvatar(child: Icon(_roleIcon(member.role))),
 
                 title: Text(member.fullName),
 
-                subtitle: Text(
-                  member.role.label,
-                ),
+                subtitle: Text(member.role.label),
                 // NUOVO: menu di gestione del partecipante.
-                trailing: _buildMemberMenu(
-                context,
-                viewModel,
-                member,
-                ),
+                trailing: _buildMemberMenu(context, viewModel, member),
               ),
             ),
           ),
@@ -155,9 +121,9 @@ class GroupMembersView extends StatelessWidget {
   }
 
   Future<void> _invite(
-      BuildContext context,
-      GroupMembersViewModel viewModel,
-      ) async {
+    BuildContext context,
+    GroupMembersViewModel viewModel,
+  ) async {
     final invitation = await viewModel.createInvitation();
 
     if (!context.mounted) return;
@@ -166,8 +132,7 @@ class GroupMembersView extends StatelessWidget {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            viewModel.actionError ??
-                'Impossibile generare l’invito.',
+            viewModel.actionError ?? 'Impossibile generare l’invito.',
           ),
         ),
       );
@@ -177,22 +142,19 @@ class GroupMembersView extends StatelessWidget {
 
     await showDialog<void>(
       context: context,
-      builder: (_) => GroupInvitationDialog(
-        invitation: invitation,
-      ),
+      builder: (_) => GroupInvitationDialog(invitation: invitation),
     );
   }
 
-
-/*
+  /*
  * Costruisce il menu del partecipante
  * mostrando soltanto le azioni consentite.
  */
   Widget? _buildMemberMenu(
-      BuildContext context,
-      GroupMembersViewModel viewModel,
-      GroupMember member,
-      ) {
+    BuildContext context,
+    GroupMembersViewModel viewModel,
+    GroupMember member,
+  ) {
     final items = <PopupMenuEntry<_MemberAction>>[];
 
     if (viewModel.canChangeRole(member)) {
@@ -238,23 +200,17 @@ class GroupMembersView extends StatelessWidget {
       tooltip: 'Gestisci partecipante',
       itemBuilder: (_) => items,
       onSelected: (action) {
-        _handleMemberAction(
-          context,
-          viewModel,
-          member,
-          action,
-        );
+        _handleMemberAction(context, viewModel, member, action);
       },
     );
   }
 
-
   Future<void> _handleMemberAction(
-      BuildContext context,
-      GroupMembersViewModel viewModel,
-      GroupMember member,
-      _MemberAction action,
-      ) async {
+    BuildContext context,
+    GroupMembersViewModel viewModel,
+    GroupMember member,
+    _MemberAction action,
+  ) async {
     final String title;
     final String message;
     final String successMessage;
@@ -262,29 +218,26 @@ class GroupMembersView extends StatelessWidget {
     switch (action) {
       case _MemberAction.promote:
         title = 'Nomina moderatore';
-        message =
-        'Vuoi nominare ${member.fullName} moderatore?';
+        message = 'Vuoi nominare ${member.fullName} moderatore?';
         successMessage = 'Moderatore nominato.';
         break;
 
       case _MemberAction.demote:
         title = 'Revoca moderatore';
-        message =
-        '${member.fullName} tornerà a essere un membro.';
+        message = '${member.fullName} tornerà a essere un membro.';
         successMessage = 'Ruolo di moderatore revocato.';
         break;
 
       case _MemberAction.remove:
         title = 'Rimuovi partecipante';
-        message =
-        'Vuoi rimuovere ${member.fullName} dal gruppo?';
+        message = 'Vuoi rimuovere ${member.fullName} dal gruppo?';
         successMessage = 'Partecipante rimosso.';
         break;
 
       case _MemberAction.transfer:
         title = 'Trasferisci proprietà';
         message =
-        '${member.fullName} diventerà il proprietario '
+            '${member.fullName} diventerà il proprietario '
             'del gruppo. Tu diventerai un membro e '
             'perderai i privilegi di gestione.';
         successMessage = 'Proprietà trasferita.';
@@ -321,29 +274,19 @@ class GroupMembersView extends StatelessWidget {
 
     switch (action) {
       case _MemberAction.promote:
-        success = await viewModel.changeRole(
-          member,
-          GroupRole.moderator,
-        );
+        success = await viewModel.changeRole(member, GroupRole.moderator);
         break;
 
       case _MemberAction.demote:
-        success = await viewModel.changeRole(
-          member,
-          GroupRole.member,
-        );
+        success = await viewModel.changeRole(member, GroupRole.member);
         break;
 
       case _MemberAction.remove:
-        success = await viewModel.removeMember(
-          member,
-        );
+        success = await viewModel.removeMember(member);
         break;
 
       case _MemberAction.transfer:
-        success = await viewModel.transferOwnership(
-          member,
-        );
+        success = await viewModel.transferOwnership(member);
         break;
     }
 
@@ -354,12 +297,9 @@ class GroupMembersView extends StatelessWidget {
         content: Text(
           success
               ? successMessage
-              : viewModel.actionError ??
-              'Operazione non completata.',
+              : viewModel.actionError ?? 'Operazione non completata.',
         ),
       ),
     );
   }
-
-
 }

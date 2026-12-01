@@ -1,23 +1,17 @@
-
 import 'package:dio/dio.dart';
 
 /*
  * Traduce gli errori delle API dei gruppi
  * in messaggi comprensibili per l'utente.
  */
-String groupErrorMessage(
-    Object error, {
-      required String fallback,
-    }) {
+String groupErrorMessage(Object error, {required String fallback}) {
   if (error is! DioException) {
     return fallback;
   }
 
   final data = error.response?.data;
 
-  final code = data is Map
-      ? data['code']
-      : null;
+  final code = data is Map ? data['code'] : null;
 
   switch (code) {
     case 'INVALID_GROUP_INVITATION':

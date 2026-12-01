@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../../data/models/group_role.dart';
@@ -25,24 +24,18 @@ class GroupSettings extends StatelessWidget {
     final theme = Theme.of(context);
     final description = group.description;
 
-    final isOwner =
-        group.myRole == GroupRole.owner;
+    final isOwner = group.myRole == GroupRole.owner;
 
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        Text(
-          'Informazioni del gruppo',
-          style: theme.textTheme.titleLarge,
-        ),
+        Text('Informazioni del gruppo', style: theme.textTheme.titleLarge),
 
         const SizedBox(height: 16),
 
         Card(
           child: ListTile(
-            leading: const Icon(
-              Icons.groups_outlined,
-            ),
+            leading: const Icon(Icons.groups_outlined),
             title: const Text('Nome'),
             subtitle: Text(group.name),
           ),
@@ -50,13 +43,10 @@ class GroupSettings extends StatelessWidget {
 
         Card(
           child: ListTile(
-            leading: const Icon(
-              Icons.info_outline,
-            ),
+            leading: const Icon(Icons.info_outline),
             title: const Text('Descrizione'),
             subtitle: Text(
-              description == null ||
-                  description.isEmpty
+              description == null || description.isEmpty
                   ? 'Nessuna descrizione.'
                   : description,
             ),
@@ -65,9 +55,7 @@ class GroupSettings extends StatelessWidget {
 
         Card(
           child: ListTile(
-            leading: const Icon(
-              Icons.badge_outlined,
-            ),
+            leading: const Icon(Icons.badge_outlined),
             title: const Text('Il tuo ruolo'),
             subtitle: Text(group.myRole.label),
           ),
@@ -77,10 +65,7 @@ class GroupSettings extends StatelessWidget {
         if (isOwner) ...[
           const SizedBox(height: 24),
 
-          Text(
-            'Gestione del gruppo',
-            style: theme.textTheme.titleLarge,
-          ),
+          Text('Gestione del gruppo', style: theme.textTheme.titleLarge),
 
           const SizedBox(height: 16),
 
@@ -91,15 +76,11 @@ class GroupSettings extends StatelessWidget {
           ),
         ],
 
-
-// Il proprietario deve trasferire la proprietà prima di uscire.
+        // Il proprietario deve trasferire la proprietà prima di uscire.
         if (!isOwner) ...[
           const SizedBox(height: 24),
 
-          Text(
-            'Partecipazione',
-            style: theme.textTheme.titleLarge,
-          ),
+          Text('Partecipazione', style: theme.textTheme.titleLarge),
 
           const SizedBox(height: 16),
 
@@ -116,12 +97,10 @@ class GroupSettings extends StatelessWidget {
 
           Text(
             'Per abbandonare il gruppo devi prima '
-                'trasferire la proprietà a un altro partecipante.',
+            'trasferire la proprietà a un altro partecipante.',
             style: theme.textTheme.bodySmall,
           ),
         ],
-
-
       ],
     );
   }

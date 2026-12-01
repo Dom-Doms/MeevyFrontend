@@ -1,4 +1,3 @@
-
 import 'group_role.dart';
 
 // Rappresenta un gruppo di studio, corrisponde al DTO StudyGroupResponse del backend

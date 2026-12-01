@@ -29,17 +29,16 @@ abstract final class SubjectRoutes {
           // le schermate del ramo.
           builder: (context, state, child) {
             return ChangeNotifierProvider(
-              create: (context) => SubjectsViewModel(
-                SubjectsRepository(context.read<Dio>()),
-              )..load(),
+              create: (context) =>
+                  SubjectsViewModel(SubjectsRepository(context.read<Dio>()))
+                    ..load(),
               child: child,
             );
           },
           routes: [
             GoRoute(
               path: AppRoutes.subjects,
-              builder: (context, state) =>
-              const SubjectsScreen(),
+              builder: (context, state) => const SubjectsScreen(),
               routes: [
                 ShellRoute(
                   // Condivide le flashcard della materia
@@ -66,39 +65,31 @@ abstract final class SubjectRoutes {
                         return _SubjectPage(
                           state: state,
                           builder: (context, subject) {
-                            final vm = context.watch<
-                                SubjectsViewModel>();
+                            final vm = context.watch<SubjectsViewModel>();
 
                             return SubjectDetailScreen(
                               key: ValueKey(subject.id),
                               subject: subject,
-                              onBack: () => context.go(
-                                AppRoutes.subjects,
-                              ),
-                              onRename: vm.isSaving ||
-                                  vm.isLoading
+                              onBack: () => context.go(AppRoutes.subjects),
+                              onRename: vm.isSaving || vm.isLoading
                                   ? null
                                   : () => SubjectActions.showForm(
-                                context,
-                                subject: subject,
-                              ),
-                              onDelete: vm.isSaving ||
-                                  vm.isLoading
+                                      context,
+                                      subject: subject,
+                                    ),
+                              onDelete: vm.isSaving || vm.isLoading
                                   ? null
                                   : () async {
-                                final deleted =
-                                await SubjectActions.delete(
-                                  context,
-                                  subject,
-                                );
+                                      final deleted =
+                                          await SubjectActions.delete(
+                                            context,
+                                            subject,
+                                          );
 
-                                if (deleted &&
-                                    context.mounted) {
-                                  context.go(
-                                    AppRoutes.subjects,
-                                  );
-                                }
-                              },
+                                      if (deleted && context.mounted) {
+                                        context.go(AppRoutes.subjects);
+                                      }
+                                    },
                             );
                           },
                         );
@@ -111,37 +102,31 @@ abstract final class SubjectRoutes {
                               state: state,
                               builder: (context, subject) {
                                 final cardId = int.tryParse(
-                                  state.pathParameters[
-                                  'flashcardId'] ??
-                                      '',
+                                  state.pathParameters['flashcardId'] ?? '',
                                 );
 
-                                if (cardId == null ||
-                                    cardId <= 0) {
+                                if (cardId == null || cardId <= 0) {
                                   return const _RouteMessage(
-                                    message:
-                                    'Flashcard non disponibile.',
+                                    message: 'Flashcard non disponibile.',
                                   );
                                 }
 
-                                final vm = context.read<
-                                    SubjectFlashcardsViewModel>();
+                                final vm = context
+                                    .read<SubjectFlashcardsViewModel>();
 
                                 return FlashcardDetailScreen(
                                   flashcardId: cardId,
                                   subjectName: subject.name,
-                                  onEdit: (card) =>
-                                      FlashcardActions.showForm(
-                                        context,
-                                        vm,
-                                        card,
-                                      ),
-                                  onDelete: (card) =>
-                                      FlashcardActions.delete(
-                                        context,
-                                        vm,
-                                        card,
-                                      ),
+                                  onEdit: (card) => FlashcardActions.showForm(
+                                    context,
+                                    vm,
+                                    card,
+                                  ),
+                                  onDelete: (card) => FlashcardActions.delete(
+                                    context,
+                                    vm,
+                                    card,
+                                  ),
                                 );
                               },
                             );
@@ -187,8 +172,7 @@ class _SubjectScope extends StatefulWidget {
   });
 
   @override
-  State<_SubjectScope> createState() =>
-      _SubjectScopeState();
+  State<_SubjectScope> createState() => _SubjectScopeState();
 }
 
 class _SubjectScopeState extends State<_SubjectScope> {
@@ -228,28 +212,18 @@ class _SubjectScopeState extends State<_SubjectScope> {
 class _SubjectPage extends StatelessWidget {
   final GoRouterState state;
 
-  final Widget Function(
-      BuildContext context,
-      Subject subject,
-      ) builder;
+  final Widget Function(BuildContext context, Subject subject) builder;
 
-  const _SubjectPage({
-    required this.state,
-    required this.builder,
-  });
+  const _SubjectPage({required this.state, required this.builder});
 
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<SubjectsViewModel>();
 
-    final subjectId = int.tryParse(
-      state.pathParameters['subjectId'] ?? '',
-    );
+    final subjectId = int.tryParse(state.pathParameters['subjectId'] ?? '');
 
     if (subjectId == null || subjectId <= 0) {
-      return const _RouteMessage(
-        message: 'Materia non disponibile.',
-      );
+      return const _RouteMessage(message: 'Materia non disponibile.');
     }
 
     final subject = vm.findById(subjectId);
@@ -261,9 +235,7 @@ class _SubjectPage extends StatelessWidget {
     if (vm.isLoading) {
       return Scaffold(
         appBar: AppBar(),
-        body: const Center(
-          child: CircularProgressIndicator(),
-        ),
+        body: const Center(child: CircularProgressIndicator()),
       );
     }
 
@@ -279,10 +251,7 @@ class _SubjectPage extends StatelessWidget {
 class _ReviewPage extends StatefulWidget {
   final String subjectName;
 
-  const _ReviewPage({
-    super.key,
-    required this.subjectName,
-  });
+  const _ReviewPage({super.key, required this.subjectName});
 
   @override
   State<_ReviewPage> createState() => _ReviewPageState();
@@ -295,13 +264,9 @@ class _ReviewPageState extends State<_ReviewPage> {
   void didChangeDependencies() {
     super.didChangeDependencies();
 
-    final vm = Provider.of<SubjectFlashcardsViewModel>(
-      context,
-    );
+    final vm = Provider.of<SubjectFlashcardsViewModel>(context);
 
-    if (_cards == null &&
-        !vm.isLoading &&
-        vm.errorMessage == null) {
+    if (_cards == null && !vm.isLoading && vm.errorMessage == null) {
       _cards = List<PersonalFlashcard>.of(vm.cards);
     }
   }
@@ -318,19 +283,12 @@ class _ReviewPageState extends State<_ReviewPage> {
     final vm = context.watch<SubjectFlashcardsViewModel>();
 
     if (vm.errorMessage != null) {
-      return _RouteMessage(
-        message: vm.errorMessage!,
-        onRetry: vm.load,
-      );
+      return _RouteMessage(message: vm.errorMessage!, onRetry: vm.load);
     }
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Ripasso flashcard'),
-      ),
-      body: const Center(
-        child: CircularProgressIndicator(),
-      ),
+      appBar: AppBar(title: const Text('Ripasso flashcard')),
+      body: const Center(child: CircularProgressIndicator()),
     );
   }
 }
@@ -339,10 +297,7 @@ class _RouteMessage extends StatelessWidget {
   final String message;
   final VoidCallback? onRetry;
 
-  const _RouteMessage({
-    required this.message,
-    this.onRetry,
-  });
+  const _RouteMessage({required this.message, this.onRetry});
 
   @override
   Widget build(BuildContext context) {
@@ -355,15 +310,10 @@ class _RouteMessage extends StatelessWidget {
             Text(message),
             if (onRetry != null) ...[
               const SizedBox(height: 12),
-              FilledButton(
-                onPressed: onRetry,
-                child: const Text('Riprova'),
-              ),
+              FilledButton(onPressed: onRetry, child: const Text('Riprova')),
             ],
             TextButton(
-              onPressed: () => context.go(
-                AppRoutes.subjects,
-              ),
+              onPressed: () => context.go(AppRoutes.subjects),
               child: const Text('Torna alle materie'),
             ),
           ],
