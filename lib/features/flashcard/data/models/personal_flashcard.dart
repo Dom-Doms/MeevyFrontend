@@ -14,6 +14,8 @@ class PersonalFlashcard implements FlashcardContent {
   final String answer;
   final DateTime createdAt;
   final DateTime updatedAt;
+  // Versione usata dal backend per rilevare modifiche concorrenti.
+  final int? version;
 
   const PersonalFlashcard({
     required this.id,
@@ -22,6 +24,7 @@ class PersonalFlashcard implements FlashcardContent {
     required this.answer,
     required this.createdAt,
     required this.updatedAt,
+    this.version,
   });
 
   factory PersonalFlashcard.fromJson(Map<String, dynamic> json) {
@@ -32,6 +35,7 @@ class PersonalFlashcard implements FlashcardContent {
       answer: json['answer'] as String,
       createdAt: DateTime.parse(json['createdAt'] as String),
       updatedAt: DateTime.parse(json['updatedAt'] as String),
+      version: json['version'] as int?,
     );
   }
 }
