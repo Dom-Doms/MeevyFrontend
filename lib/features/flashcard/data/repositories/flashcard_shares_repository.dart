@@ -36,6 +36,58 @@ class FlashcardSharesRepository {
   }
 
   /*
+ * Recupera gli ID dei membri autorizzati
+ * a modificare la flashcard in un gruppo.
+ */
+  Future<Set<int>> getEditors({
+    required int cardId,
+    required int groupId,
+  }) async {
+    final response = await _dio.get<List<dynamic>>(
+      '/flashcards/$cardId/shares/$groupId/editors',
+    );
+
+    final data = response.data;
+
+    if (data == null) {
+      throw const FormatException('Risposta degli Editor non valida.');
+    }
+
+    return data.map((item) {
+      final json = item as Map<String, dynamic>;
+      return json['userId'] as int;
+    }).toSet();
+  }
+
+  /*
+ * Concede il permesso Editor a un membro.
+ * Solo il proprietario può eseguire l'operazione.
+ */
+  Future<void> grantEditor({
+    required int cardId,
+    required int groupId,
+    required int userId,
+  }) async {
+    await _dio.post<void>(
+      '/flashcards/$cardId/shares/$groupId/editors/$userId',
+    );
+  }
+
+  /*
+ * Revoca il permesso Editor.
+ * Non elimina la flashcard né la condivisione.
+ */
+  Future<void> revokeEditor({
+    required int cardId,
+    required int groupId,
+    required int userId,
+  }) async {
+    await _dio.delete<void>(
+      '/flashcards/$cardId/shares/$groupId/editors/$userId',
+    );
+  }
+
+  /*
    * Condivide una flashcard con uno o più gruppi.
    *
    * Il backend accetta anche più flashcard;

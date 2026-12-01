@@ -6,7 +6,6 @@ import '../../../group/data/repositories/groups_repository.dart';
 import '../../data/models/flashcard_share.dart';
 import '../../data/repositories/flashcard_shares_repository.dart';
 
-
 /*
  * Gestisce la condivisione di una flashcard personale.
  *

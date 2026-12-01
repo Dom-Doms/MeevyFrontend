@@ -6,6 +6,8 @@ import '../../../group/data/repositories/groups_repository.dart';
 import '../../data/repositories/flashcard_shares_repository.dart';
 import '../view_models/flashcard_shares_view_model.dart';
 
+import 'flashcard_editors_sheet.dart';
+
 /*
  * Sezione di condivisione della flashcard personale.
  *
@@ -228,6 +230,35 @@ class _SharesContent extends StatelessWidget {
                           ),
                     icon: const Icon(Icons.link_off_outlined),
                   ),
+                ),
+
+              const SizedBox(height: 12),
+
+              // Il proprietario gestisce i permessi
+              // separatamente per ciascun gruppo.
+              if (vm.shares.isNotEmpty)
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final share in vm.shares)
+                      ActionChip(
+                        avatar: const Icon(
+                          Icons.manage_accounts_outlined,
+                          size: 18,
+                        ),
+                        label: Text('Editor · ${share.groupName}'),
+                        onPressed: vm.isLoading || vm.isSaving
+                            ? null
+                            : () => FlashcardEditorsSheet.open(
+                                context,
+                                cardId: vm.cardId,
+                                groupId: share.groupId,
+                                ownerId: share.sharedByUserId,
+                                groupName: share.groupName,
+                              ),
+                      ),
+                  ],
                 ),
 
               const SizedBox(height: 12),
