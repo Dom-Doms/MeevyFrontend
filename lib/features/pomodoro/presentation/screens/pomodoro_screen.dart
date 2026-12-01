@@ -28,11 +28,7 @@ class PomodoroScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const MeevyPageHeader(
-                    title: 'Pomodoro personale',
-                  ),
-
-
+                  const MeevyPageHeader(title: 'Pomodoro personale'),
 
                   const SizedBox(height: 32),
 

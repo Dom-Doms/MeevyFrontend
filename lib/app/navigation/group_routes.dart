@@ -24,6 +24,15 @@ import '../../features/pomodoro/data/repositories/group_pomodoro_repository.dart
 import '../../features/pomodoro/presentation/view_models/group_pomodoro_view_model.dart';
 import '../../features/pomodoro/presentation/screens/group_pomodoro_screen.dart';
 
+//socket e partecipanti alle sessioni
+import '../config/app_config.dart';
+import '../../features/auth/data/repositories/auth_repository.dart';
+
+import '../../features/calendar/data/repositories/participants_repository.dart';
+import '../../features/calendar/presentation/view_models/participants_view_model.dart';
+
+import '../../features/pomodoro/data/service/pomodoro_socket_service.dart';
+
 abstract final class GroupRoutes {
   static StatefulShellBranch create() {
     return StatefulShellBranch(
@@ -97,14 +106,43 @@ abstract final class GroupRoutes {
                                   );
                                 }
 
-                                return ChangeNotifierProvider(
-                                  create: (context) => GroupPomodoroViewModel(
-                                    GroupPomodoroRepository(
-                                      context.read<Dio>(),
+                                return MultiProvider(
+                                  providers: [
+                                    //Stato e sincronizzazione del timer.
+                                    ChangeNotifierProvider(
+                                      create: (context) =>
+                                          GroupPomodoroViewModel(
+                                            GroupPomodoroRepository(
+                                              context.read<Dio>(),
+                                            ),
+                                            PomodoroSocketService(
+                                              authRepository: context
+                                                  .read<AuthRepository>(),
+                                              apiBaseUrl: AppConfig.apiBaseUrl,
+                                            ),
+                                            CalendarRepository(
+                                              context.read<Dio>(),
+                                            ),
+                                            groupId: groupId,
+                                            eventId: eventId,
+                                          )..initialize(),
                                     ),
-                                    groupId: groupId,
-                                    eventId: eventId,
-                                  )..load(),
+
+                                    //Iscrizioni e lista partecipanti. Riutilizza le API del Calendario.
+                                    ChangeNotifierProvider(
+                                      create: (context) =>
+                                          ParticipantsViewModel(
+                                            ParticipantsRepository(
+                                              context.read<Dio>(),
+                                            ),
+                                            ProfileRepository(
+                                              context.read<Dio>(),
+                                            ),
+                                            groupId: groupId,
+                                            eventId: eventId,
+                                          )..initialize(),
+                                    ),
+                                  ],
                                   child: const GroupPomodoroScreen(),
                                 );
                               },

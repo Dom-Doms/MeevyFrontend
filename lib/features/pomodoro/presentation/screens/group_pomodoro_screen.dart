@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../data/models/group_pomodoro.dart';
 import '../view_models/group_pomodoro_view_model.dart';
 import '../widgets/pomodoro_timer_ring.dart';
+import '../../../calendar/presentation/view_models/participants_view_model.dart';
 
 /*
  * Schermata del Pomodoro condiviso.
@@ -94,6 +95,13 @@ class GroupPomodoroScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final vm = context.watch<GroupPomodoroViewModel>();
     final session = vm.session;
+    final participants = context.watch<ParticipantsViewModel>();
+
+    final canControl =
+        participants.isLoaded &&
+        participants.isJoined &&
+        !participants.isLoading &&
+        !participants.isSaving;
 
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
@@ -105,7 +113,11 @@ class GroupPomodoroScreen extends StatelessWidget {
         title: const Text('Pomodoro di gruppo'),
         actions: [
           IconButton(
-            onPressed: busy ? null : vm.load,
+            onPressed: busy
+                ? null
+                : () async {
+                    await Future.wait([vm.load(), participants.load()]);
+                  },
             tooltip: 'Aggiorna timer',
             icon: const Icon(Icons.refresh),
           ),
@@ -113,7 +125,9 @@ class GroupPomodoroScreen extends StatelessWidget {
       ),
 
       body: RefreshIndicator(
-        onRefresh: vm.load,
+        onRefresh: () async {
+          await Future.wait([vm.load(), participants.load()]);
+        },
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.all(20),
@@ -216,26 +230,204 @@ class GroupPomodoroScreen extends StatelessWidget {
                 value: vm.formattedSessionRemaining,
               ),
 
+              //TODO
+              const SizedBox(height: 16),
+
+              Card(
+                margin: EdgeInsets.zero,
+                elevation: 0,
+                color: colors.surface,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  side: BorderSide(color: colors.outlineVariant),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        children: [
+                          Icon(Icons.people_outline, color: colors.primary),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              'Partecipanti',
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                          if (participants.isLoaded)
+                            Text(
+                              '${participants.participants.length}',
+                              style: theme.textTheme.bodyMedium,
+                            ),
+                        ],
+                      ),
+
+                      const SizedBox(height: 12),
+
+                      if (participants.isLoading)
+                        const LinearProgressIndicator(),
+
+                      if (participants.errorMessage != null) ...[
+                        Text(
+                          participants.errorMessage!,
+                          style: TextStyle(color: colors.error),
+                        ),
+                        const SizedBox(height: 8),
+                        OutlinedButton(
+                          onPressed: participants.isLoading
+                              ? null
+                              : participants.load,
+                          child: const Text('Riprova'),
+                        ),
+                      ],
+
+                      if (participants.isLoaded) ...[
+                        if (participants.participants.isEmpty)
+                          const Text('Nessun partecipante iscritto.'),
+
+                        for (final person in participants.participants)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 5),
+                            child: Row(
+                              children: [
+                                CircleAvatar(
+                                  radius: 16,
+                                  backgroundColor: colors.primaryContainer,
+                                  child: Icon(
+                                    Icons.person_outline,
+                                    size: 18,
+                                    color: colors.onPrimaryContainer,
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Text(
+                                    person.displayName,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+
+                        const SizedBox(height: 12),
+
+                        if (!participants.isJoined && !session.isFinished)
+                          FilledButton.icon(
+                            onPressed:
+                                participants.isSaving || participants.isLoading
+                                ? null
+                                : participants.join,
+                            icon: const Icon(Icons.person_add_outlined),
+                            label: const Text('Partecipa alla sessione'),
+                          ),
+
+                        if (participants.isJoined && !session.isFinished)
+                          OutlinedButton.icon(
+                            onPressed: participants.isSaving
+                                ? null
+                                : participants.leave,
+                            icon: const Icon(Icons.logout),
+                            label: const Text('Abbandona sessione'),
+                          ),
+                      ],
+
+                      if (participants.actionError != null) ...[
+                        const SizedBox(height: 10),
+                        Text(
+                          participants.actionError!,
+                          style: TextStyle(color: colors.error),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+
               const SizedBox(height: 24),
+
+              if (participants.isLoaded && !participants.isJoined) ...[
+                Text(
+                  'Iscriviti alla sessione per utilizzare '
+                  'i controlli del Pomodoro.',
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: 12),
+              ],
+
+              if (session.status == GroupPomodoroStatus.ready &&
+                  session.startMode == GroupPomodoroStartMode.scheduled) ...[
+                Card(
+                  elevation: 0,
+                  color: colors.primaryContainer,
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      children: [
+                        const Icon(Icons.event_outlined),
+                        const SizedBox(height: 8),
+
+                        if (vm.scheduledStartAt == null) ...[
+                          const Text(
+                            'Impossibile verificare l’orario programmato.',
+                            textAlign: TextAlign.center,
+                          ),
+                          TextButton(
+                            onPressed: vm.loadSchedule,
+                            child: const Text('Riprova'),
+                          ),
+                        ] else ...[
+                          Text(
+                            'Avvio programmato',
+                            style: theme.textTheme.labelLarge,
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            '${vm.scheduledStartAt!.day.toString().padLeft(2, '0')}/'
+                            '${vm.scheduledStartAt!.month.toString().padLeft(2, '0')}/'
+                            '${vm.scheduledStartAt!.year} '
+                            '${vm.scheduledStartAt!.hour.toString().padLeft(2, '0')}:'
+                            '${vm.scheduledStartAt!.minute.toString().padLeft(2, '0')}',
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+              ],
 
               // Comandi disponibili secondo lo stato.
               if (session.status == GroupPomodoroStatus.ready)
                 FilledButton.icon(
-                  onPressed: busy ? null : vm.start,
+                  onPressed: busy || !canControl || !vm.canStartNow
+                      ? null
+                      : vm.start,
                   icon: const Icon(Icons.play_arrow),
                   label: const Text('Avvia sessione'),
                 ),
 
               if (session.status == GroupPomodoroStatus.running)
                 FilledButton.icon(
-                  onPressed: busy ? null : vm.pause,
+                  onPressed: busy || !canControl ? null : vm.pause,
                   icon: const Icon(Icons.pause),
                   label: const Text('Pausa'),
                 ),
 
               if (session.status == GroupPomodoroStatus.paused)
                 FilledButton.icon(
-                  onPressed: busy ? null : vm.resume,
+                  onPressed: busy || !canControl ? null : vm.resume,
                   icon: const Icon(Icons.play_arrow),
                   label: const Text('Riprendi'),
                 ),
@@ -243,7 +435,9 @@ class GroupPomodoroScreen extends StatelessWidget {
               if (!session.isFinished) ...[
                 const SizedBox(height: 12),
                 OutlinedButton.icon(
-                  onPressed: busy ? null : () => _confirmCancel(context),
+                  onPressed: busy || !canControl
+                      ? null
+                      : () => _confirmCancel(context),
                   icon: const Icon(Icons.close),
                   label: const Text('Annulla sessione'),
                 ),

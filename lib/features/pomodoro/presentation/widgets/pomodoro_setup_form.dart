@@ -33,12 +33,11 @@ class _PomodoroSetupFormState extends State<PomodoroSetupForm> {
 
   int _cycleCount = 4;
 
-// La durata totale è calcolata, non scelta dall'utente.
-// Ogni ciclo comprende una fase di studio e una pausa.
-  int get _targetMinutes =>
-      (_studyMinutes + _breakMinutes) * _cycleCount;
+  // La durata totale è calcolata, non scelta dall'utente.
+  // Ogni ciclo comprende una fase di studio e una pausa.
+  int get _targetMinutes => (_studyMinutes + _breakMinutes) * _cycleCount;
 
-// Mostra la durata in ore e minuti.
+  // Mostra la durata in ore e minuti.
   String get _formattedTotalDuration {
     final hours = _targetMinutes ~/ 60;
     final minutes = _targetMinutes % 60;
@@ -48,7 +47,6 @@ class _PomodoroSetupFormState extends State<PomodoroSetupForm> {
 
     return '$hours h $minutes min';
   }
-
 
   @override
   void initState() {
@@ -126,7 +124,6 @@ class _PomodoroSetupFormState extends State<PomodoroSetupForm> {
             ],
           ),
 
-
           Row(
             children: [
               // Il pulsante sinistro occupa sempre 36 pixel.
@@ -165,8 +162,7 @@ class _PomodoroSetupFormState extends State<PomodoroSetupForm> {
                 width: 36,
                 height: 40,
                 child: IconButton(
-                  onPressed:
-                  enabled && index >= 0 && index < options.length - 1
+                  onPressed: enabled && index >= 0 && index < options.length - 1
                       ? () => onChanged(options[index + 1])
                       : null,
                   icon: const Icon(Icons.add),
@@ -178,7 +174,6 @@ class _PomodoroSetupFormState extends State<PomodoroSetupForm> {
               ),
             ],
           ),
-
         ],
       ),
     );
@@ -306,18 +301,12 @@ class _PomodoroSetupFormState extends State<PomodoroSetupForm> {
             const SizedBox(height: 16),
 
             // Materia associata alla sessione.
-
             Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 16,
-                vertical: 14,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: const Color(0xFFE8E3EF),
-                ),
+                border: Border.all(color: const Color(0xFFE8E3EF)),
               ),
               child: Row(
                 children: [
@@ -367,10 +356,10 @@ class _PomodoroSetupFormState extends State<PomodoroSetupForm> {
                             onChanged: isBusy
                                 ? null
                                 : (value) {
-                              setState(() {
-                                _selectedSubjectId = value;
-                              });
-                            },
+                                    setState(() {
+                                      _selectedSubjectId = value;
+                                    });
+                                  },
                           ),
                         ),
                       ],
@@ -380,19 +369,16 @@ class _PomodoroSetupFormState extends State<PomodoroSetupForm> {
               ),
             ),
 
-
             const SizedBox(height: 16),
 
-
-// Numero di cicli che l'utente vuole completare.
+            // Numero di cicli che l'utente vuole completare.
             _buildDurationCard(
               icon: Icons.repeat,
               title: 'Numero di cicli',
               value: _cycleCount,
               options: const [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
               enabled: !isBusy,
-              formatValue: (value) =>
-              value == 1 ? '1 ciclo' : '$value cicli',
+              formatValue: (value) => value == 1 ? '1 ciclo' : '$value cicli',
               onChanged: (value) {
                 setState(() {
                   _cycleCount = value;
@@ -402,7 +388,7 @@ class _PomodoroSetupFormState extends State<PomodoroSetupForm> {
 
             const SizedBox(height: 12),
 
-// Riepilogo aggiornato automaticamente.
+            // Riepilogo aggiornato automaticamente.
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
@@ -414,10 +400,7 @@ class _PomodoroSetupFormState extends State<PomodoroSetupForm> {
                 children: [
                   const Text(
                     'Durata complessiva',
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: Color(0xFF6C6672),
-                    ),
+                    style: TextStyle(fontSize: 13, color: Color(0xFF6C6672)),
                   ),
 
                   const SizedBox(height: 6),
@@ -435,13 +418,12 @@ class _PomodoroSetupFormState extends State<PomodoroSetupForm> {
 
                   Text(
                     '${_studyMinutes * _cycleCount} min di studio + '
-                        '${_breakMinutes * _cycleCount} min di pausa',
+                    '${_breakMinutes * _cycleCount} min di pausa',
                     style: const TextStyle(fontSize: 12),
                   ),
                 ],
               ),
             ),
-
 
             const SizedBox(height: 24),
 

@@ -7,6 +7,9 @@ import 'package:flutter/foundation.dart';
 import '../../data/models/group_pomodoro.dart';
 import '../../data/repositories/group_pomodoro_repository.dart';
 
+import '../../../calendar/data/repositories/calendar_repository.dart';
+import '../../data/service/pomodoro_socket_service.dart';
+
 /*
  * Gestisce lo stato del Pomodoro condiviso.
  *
@@ -16,21 +19,34 @@ import '../../data/repositories/group_pomodoro_repository.dart';
  */
 class GroupPomodoroViewModel extends ChangeNotifier {
   final GroupPomodoroRepository _repository;
+  final PomodoroSocketService _socket;
+
+  final CalendarRepository _calendarRepository;
+
+  DateTime? _scheduledStartAt;
+  Timer? _startTimer;
+
+  DateTime? get scheduledStartAt => _scheduledStartAt;
 
   final int groupId;
   final int eventId;
 
   GroupPomodoroViewModel(
-    this._repository, {
+    this._repository,
+    this._socket,
+    this._calendarRepository, {
     required this.groupId,
     required this.eventId,
   });
-
   GroupPomodoro? _session;
 
   bool _isLoading = false;
   bool _isActing = false;
   bool _disposed = false;
+  //servoono per la connesione websocket  delle seesioni pomodoro
+  bool _isConnected = false;
+  bool _refreshQueued = false;
+  bool _drainingRefresh = false;
 
   String? _errorMessage;
   String? _actionError;
@@ -46,12 +62,13 @@ class GroupPomodoroViewModel extends ChangeNotifier {
   String? get errorMessage => _errorMessage;
   String? get actionError => _actionError;
 
+  //connessione websocket per il pomodoro
+  bool get isConnected => _isConnected;
+
   /*
    * Tempo totale residuo mostrato all'utente.
    *
-   * In RUNNING sottrae i secondi trascorsi
-   * dall'ultimo snapshot del server.
-   *
+   * In RUNNING sottrae i secondi trascorsi dall'ultimo snapshot del server.
    * In READY e PAUSED il tempo resta fermo.
    */
   int get displayRemainingSessionSeconds {
@@ -68,9 +85,7 @@ class GroupPomodoroViewModel extends ChangeNotifier {
 
   /*
    * Individua la fase corrente.
-   *
-   * Considera i cicli completi, evitando che
-   * il countdown si blocchi alla fine di una fase.
+   * Considera i cicli completi, evitando che il countdown si blocchi alla fine di una fase.
    */
   GroupPomodoroPhase? get displayPhase {
     final current = _session;
@@ -220,6 +235,89 @@ class GroupPomodoroViewModel extends ChangeNotifier {
   }
 
   /*
+ * Avvia il caricamento e la connessione WebSocket.
+ *
+ * La stessa sessione viene identificata tramite
+ * groupId ed eventId.
+ */
+  void initialize() {
+    if (_disposed) return;
+
+    _socket.connect(
+      onNotification: (notifiedGroupId, notifiedEventId) {
+        if (_disposed ||
+            notifiedGroupId != groupId ||
+            notifiedEventId != eventId) {
+          return;
+        }
+
+        _queueRefresh();
+        unawaited(loadSchedule());
+      },
+      onConnected: _queueRefresh,
+      onConnectionChanged: (connected) {
+        if (_disposed) return;
+
+        _isConnected = connected;
+        notifyListeners();
+      },
+    );
+
+    // GET iniziale anche se il WebSocket non è disponibile.
+    _queueRefresh();
+  }
+
+  /*
+ * Accoda una sincronizzazione REST.
+ *
+ * Non perde le notifiche arrivate mentre
+ * una GET o una POST è ancora in corso.
+ */
+  void _queueRefresh() {
+    if (_disposed) return;
+
+    _refreshQueued = true;
+
+    if (!_isLoading && !_isActing) {
+      unawaited(_drainRefresh());
+    }
+  }
+
+  /*
+ * Esegue le richieste di riconciliazione
+ * in modo seriale.
+ */
+  Future<void> _drainRefresh() async {
+    if (_disposed || _drainingRefresh || _isLoading || _isActing) {
+      return;
+    }
+
+    _drainingRefresh = true;
+
+    try {
+      while (_refreshQueued && !_disposed) {
+        _refreshQueued = false;
+
+        await load();
+      }
+    } finally {
+      _drainingRefresh = false;
+
+      if (!_disposed && _refreshQueued && !_isLoading && !_isActing) {
+        unawaited(_drainRefresh());
+      }
+    }
+  }
+
+  /*
+ * Permette alla schermata di richiedere
+ * una riconciliazione, senza inviare comandi.
+ */
+  void requestSync() {
+    _queueRefresh();
+  }
+
+  /*
    * Recupera lo stato autorevole dal backend.
    */
   Future<void> load() async {
@@ -251,6 +349,10 @@ class GroupPomodoroViewModel extends ChangeNotifier {
 
       if (!_disposed) {
         notifyListeners();
+
+        if (_refreshQueued && !_drainingRefresh) {
+          unawaited(_drainRefresh());
+        }
       }
     }
   }
@@ -267,6 +369,7 @@ class GroupPomodoroViewModel extends ChangeNotifier {
     _clock.reset();
 
     _session = result;
+    _armStartTimer();
 
     if (result.status != GroupPomodoroStatus.running ||
         result.remainingSessionSeconds <= 0) {
@@ -317,6 +420,11 @@ class GroupPomodoroViewModel extends ChangeNotifier {
       if (_disposed) return;
 
       _actionError = _readError(error);
+      // Dopo un conflitto recuperiamo lo stato aggiornato.
+      // Non ripetiamo automaticamente la POST.
+      if (error.response?.statusCode == 409) {
+        _queueRefresh();
+      }
     } catch (_) {
       if (_disposed) return;
 
@@ -328,6 +436,10 @@ class GroupPomodoroViewModel extends ChangeNotifier {
 
       if (!_disposed) {
         notifyListeners();
+
+        if (_refreshQueued) {
+          unawaited(_drainRefresh());
+        }
       }
     }
   }
@@ -361,6 +473,78 @@ class GroupPomodoroViewModel extends ChangeNotifier {
     return 'Operazione non riuscita.';
   }
 
+  /*
+ * Una sessione programmata può essere avviata
+ * soltanto dopo l'orario previsto.
+ *
+ * Il backend verifica comunque questa condizione:
+ * il controllo Flutter serve per l'usabilità.
+ */
+  bool get canStartNow {
+    final current = _session;
+
+    if (current == null || current.status != GroupPomodoroStatus.ready) {
+      return false;
+    }
+
+    if (current.startMode == GroupPomodoroStartMode.now) {
+      return true;
+    }
+
+    final start = _scheduledStartAt;
+
+    return start != null && !DateTime.now().isBefore(start);
+  }
+
+  /*
+ * Recupera l'orario dall'evento del Calendario.
+ * GroupPomodoroResponse non contiene questo dato.
+ */
+  Future<void> loadSchedule() async {
+    try {
+      final event = await _calendarRepository.getEvent(
+        groupId: groupId,
+        eventId: eventId,
+      );
+
+      if (_disposed) return;
+
+      _scheduledStartAt = event.scheduledStartAt?.toLocal();
+
+      _armStartTimer();
+      notifyListeners();
+    } catch (_) {
+      if (_disposed) return;
+
+      // Non inventiamo un orario se la GET fallisce.
+      _scheduledStartAt = null;
+      _startTimer?.cancel();
+      notifyListeners();
+    }
+  }
+
+  // Risveglia l'interfaccia quando arriva l'orario previsto, senza effettuare richieste ogni secondo.
+
+  void _armStartTimer() {
+    _startTimer?.cancel();
+
+    final start = _scheduledStartAt;
+
+    if (_session?.status != GroupPomodoroStatus.ready || start == null) {
+      return;
+    }
+
+    final remaining = start.difference(DateTime.now());
+
+    if (remaining > Duration.zero) {
+      _startTimer = Timer(remaining, () {
+        if (!_disposed) {
+          notifyListeners();
+        }
+      });
+    }
+  }
+
   Future<void> start() {
     return _execute(
       () => _repository.start(groupId: groupId, eventId: eventId),
@@ -391,7 +575,8 @@ class GroupPomodoroViewModel extends ChangeNotifier {
 
     _ticker?.cancel();
     _clock.stop();
-
+    _socket.dispose();
+    _startTimer?.cancel();
     super.dispose();
   }
 }
