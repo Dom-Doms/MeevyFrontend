@@ -263,8 +263,9 @@ class GroupPomodoroViewModel extends ChangeNotifier {
       },
     );
 
-    // GET iniziale anche se il WebSocket non è disponibile.
+    //Recupera lo stato del timer e  l'orario programmato.
     _queueRefresh();
+    unawaited(loadSchedule());
   }
 
   /*
