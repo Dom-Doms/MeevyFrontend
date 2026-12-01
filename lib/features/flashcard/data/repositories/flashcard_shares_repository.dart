@@ -29,6 +29,12 @@ class FlashcardSharesRepository {
         .toList();
   }
 
+  // Rimuove la condivisione da un gruppo.
+  // La flashcard personale rimane invariata.
+  Future<void> removeShare({required int cardId, required int groupId}) async {
+    await _dio.delete<void>('/flashcards/$cardId/shares/$groupId');
+  }
+
   /*
    * Condivide una flashcard con uno o più gruppi.
    *
