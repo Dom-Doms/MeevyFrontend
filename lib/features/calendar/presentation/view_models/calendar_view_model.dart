@@ -18,6 +18,8 @@ class CalendarViewModel extends ChangeNotifier {
   final CalendarRepository _repository;
   final int groupId;
   final String zoneId;
+  // La lista Pomodoro carica soltanto il giorno corrente.
+  final bool todayOnly;
 
   late DateTime _visibleMonth;
   late DateTime _selectedDay;
@@ -37,6 +39,7 @@ class CalendarViewModel extends ChangeNotifier {
     this._repository, {
     required this.groupId,
     required this.zoneId,
+    this.todayOnly = false,
     DateTime? initialDate,
   }) {
     final today = initialDate ?? DateTime.now();
@@ -59,20 +62,30 @@ class CalendarViewModel extends ChangeNotifier {
   String? get actionError => _actionError;
 
   /*
-   * Carica gli elementi del mese corrente.
-   *
-   * L'intervallo usa:
-   * - primo giorno incluso;
-   * - primo giorno del mese successivo escluso.
-   *
-   * Se l'utente cambia mese durante una richiesta,
-   * soltanto la risposta più recente aggiorna lo stato.
-   */
+ * Carica gli eventi del calendario.
+ *
+ * Per la lista Pomodoro recupera soltanto
+ * le sessioni del giorno corrente.
+ *
+ * Per il Calendario normale carica il mese.
+ */
   Future<void> load() async {
     if (_disposed) return;
 
+    if (todayOnly) {
+      final now = DateTime.now();
+      _visibleMonth = DateTime(now.year, now.month);
+      _selectedDay = DateTime(now.year, now.month, now.day);
+    }
+
     final requestId = ++_requestId;
     final month = _visibleMonth;
+
+    final from = todayOnly ? _selectedDay : DateTime(month.year, month.month);
+
+    final to = todayOnly
+        ? DateTime(_selectedDay.year, _selectedDay.month, _selectedDay.day + 1)
+        : DateTime(month.year, month.month + 1);
 
     _isLoading = true;
     _errorMessage = null;
@@ -81,8 +94,8 @@ class CalendarViewModel extends ChangeNotifier {
     try {
       final result = await _repository.getCalendar(
         groupId: groupId,
-        from: DateTime(month.year, month.month),
-        to: DateTime(month.year, month.month + 1),
+        from: from,
+        to: to,
         zoneId: zoneId,
       );
 

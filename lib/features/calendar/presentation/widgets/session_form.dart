@@ -19,10 +19,12 @@ class SessionForm extends StatefulWidget {
     super.key,
     required this.initialDay,
     this.initialType = CalendarEventType.inPresence,
+    this.pomodoroOnly = false,
   });
 
   final DateTime initialDay;
   final CalendarEventType initialType;
+  final bool pomodoroOnly;
 
   @override
   State<SessionForm> createState() => _SessionFormState();
@@ -269,33 +271,37 @@ class _SessionFormState extends State<SessionForm> {
             ],
           ),
 
+
+          if (!widget.pomodoroOnly) ...[
+            const SizedBox(height: 20),
+
+            SegmentedButton<CalendarEventType>(
+              segments: const [
+                ButtonSegment(
+                  value: CalendarEventType.inPresence,
+                  label: Text('In presenza'),
+                  icon: Icon(Icons.groups_outlined),
+                ),
+                ButtonSegment(
+                  value: CalendarEventType.pomodoro,
+                  label: Text('Pomodoro'),
+                  icon: Icon(Icons.timer_outlined),
+                ),
+              ],
+              selected: {_type},
+              onSelectionChanged: busy
+                  ? null
+                  : (values) {
+                setState(() {
+                  _type = values.first;
+                  _dateError = null;
+                });
+              },
+            ),
+          ],
+
           const SizedBox(height: 20),
 
-          SegmentedButton<CalendarEventType>(
-            segments: const [
-              ButtonSegment(
-                value: CalendarEventType.inPresence,
-                label: Text('In presenza'),
-                icon: Icon(Icons.groups_outlined),
-              ),
-              ButtonSegment(
-                value: CalendarEventType.pomodoro,
-                label: Text('Pomodoro'),
-                icon: Icon(Icons.timer_outlined),
-              ),
-            ],
-            selected: {_type},
-            onSelectionChanged: busy
-                ? null
-                : (values) {
-                    setState(() {
-                      _type = values.first;
-                      _dateError = null;
-                    });
-                  },
-          ),
-
-          const SizedBox(height: 20),
 
           TextFormField(
             controller: _titleController,

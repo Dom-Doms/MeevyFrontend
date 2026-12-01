@@ -12,6 +12,7 @@ import '../../features/group/presentation/screens/groups_screen.dart';
 import '../../features/group/presentation/screens/group_workspace_screen.dart';
 import '../../features/group/presentation/view_models/groups_view_model.dart';
 import '../../features/group/presentation/widgets/group_actions.dart';
+import '../../features/pomodoro/presentation/screens/group_pomodoro_list_screen.dart';
 
 //PLAN
 import '../../features/plan/data/repositories/plan_repository.dart';
@@ -73,11 +74,20 @@ abstract final class GroupRoutes {
                               _GroupPlanPage(state: state),
                         ),
 
+                        // Elenco autonomo delle sessioni Pomodoro di oggi.
+                        GoRoute(
+                          path: 'pomodoros',
+                          builder: (context, state) => _GroupSessionsPage(
+                            state: state,
+                            pomodoroList: true,
+                          ),
+                        ),
+
                         // Calendario condiviso.
                         GoRoute(
                           path: 'calendar',
                           builder: (context, state) =>
-                              _GroupCalendarPage(state: state),
+                              _GroupSessionsPage(state: state),
 
                           routes: [
                             /*
@@ -326,16 +336,11 @@ class _GroupPlanPage extends StatelessWidget {
   }
 }
 
-/*
- * Costruisce la schermata Calendario del gruppo.
- *
- * Riutilizza il GroupsViewModel della ShellRoute.
- * Ogni gruppo dispone del proprio CalendarViewModel.
- */
-class _GroupCalendarPage extends StatelessWidget {
+class _GroupSessionsPage extends StatelessWidget {
   final GoRouterState state;
+  final bool pomodoroList;
 
-  const _GroupCalendarPage({required this.state});
+  const _GroupSessionsPage({required this.state, this.pomodoroList = false});
 
   @override
   Widget build(BuildContext context) {
@@ -361,20 +366,16 @@ class _GroupCalendarPage extends StatelessWidget {
     }
 
     return ChangeNotifierProvider(
-      key: ValueKey('calendar_${group.id}'),
+      key: ValueKey('${pomodoroList ? 'pomodoros' : 'calendar'}_${group.id}'),
       create: (context) => CalendarViewModel(
         CalendarRepository(context.read<Dio>()),
         groupId: group.id,
-
-        // Configurazione attuale per il calendario italiano.
-        // L'estensione ai fusi dei singoli dispositivi
-        // richiederà una sorgente IANA affidabile.
         zoneId: 'Europe/Rome',
+        todayOnly: pomodoroList,
       )..load(),
-      child: GroupCalendarScreen(
-        group: group,
-        pomodoroOnly: state.uri.queryParameters['view'] == 'pomodoro',
-      ),
+      child: pomodoroList
+          ? GroupPomodoroListScreen(group: group)
+          : GroupCalendarScreen(group: group),
     );
   }
 }
