@@ -127,8 +127,10 @@ class _GroupPage extends StatelessWidget {
       onOpenPage: (newPage) {
         context.go(_location(group.id, newPage));
       },
-      onOpenPlan: () {
-        context.go(AppRoutes.groupPlan(group.id));
+      onOpenPlan: () async {
+        // push permette di attendere il ritorno dal Piano.
+        // Il riepilogo della Dashboard potrà così ricaricarsi.
+        await context.push<void>(AppRoutes.groupPlan(group.id));
       },
 
       onEdit: viewModel.isSaving || viewModel.isLoading

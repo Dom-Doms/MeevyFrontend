@@ -93,7 +93,7 @@ class PlanViewModel extends ChangeNotifier {
    * Se il piano non esiste, il Repository
    * restituisce null: non è un errore.
    */
-  Future<void> load() async {
+  Future<void> load({bool includeIdentity = true}) async {
     if (_disposed || _isLoading || _isSaving) return;
 
     _isLoading = true;
@@ -102,16 +102,20 @@ class PlanViewModel extends ChangeNotifier {
     notifyListeners();
     // Recupera l'identità dell'utente per i permessi UI.
     // Il fallimento non impedisce di consultare il piano.
-    try {
-      final profile = await _profileRepository.getMe();
+    // Il riepilogo della Dashboard non richiede
+    // un'altra chiamata per recuperare l'identità.
+    if (includeIdentity) {
+      try {
+        final profile = await _profileRepository.getMe();
 
-      if (_disposed) return;
+        if (_disposed) return;
 
-      _currentUserId = profile.id;
-    } catch (_) {
-      if (_disposed) return;
+        _currentUserId = profile.id;
+      } catch (_) {
+        if (_disposed) return;
 
-      _currentUserId = null;
+        _currentUserId = null;
+      }
     }
     try {
       final result = await _repository.getPlan(groupId);

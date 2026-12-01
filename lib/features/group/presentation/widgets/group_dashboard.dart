@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../data/models/study_group.dart';
+import '../../../plan/presentation/widgets/plan_overview.dart';
 
 /*
  * Dashboard dello spazio di studio condiviso.
@@ -10,7 +11,7 @@ class GroupDashboard extends StatelessWidget {
   final StudyGroup group;
   final VoidCallback onOpenMembers;
   final VoidCallback onOpenSettings;
-  final VoidCallback onOpenPlan;
+  final Future<void> Function() onOpenPlan;
 
   const GroupDashboard({
     super.key,
@@ -42,72 +43,11 @@ class GroupDashboard extends StatelessWidget {
 
         const SizedBox(height: 20),
 
-        // Card principale del piano di studio.
-        Card(
-          clipBehavior: Clip.antiAlias,
-          margin: EdgeInsets.zero,
-          elevation: 0,
-          color: colors.primaryContainer,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-          ),
-          child: InkWell(
-            onTap: onOpenPlan,
-            child: Padding(
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Icon(
-                        Icons.assignment_outlined,
-                        color: colors.onPrimaryContainer,
-                        size: 28,
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          'Piano di studio',
-                          style: theme.textTheme.titleLarge?.copyWith(
-                            color: colors.onPrimaryContainer,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    'Organizza le attività di studio '
-                    'insieme al tuo gruppo.',
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: colors.onPrimaryContainer,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-
-        const SizedBox(height: 16),
-
-        // Riepilogo della prossima scadenza.
-        Card(
-          margin: EdgeInsets.zero,
-          elevation: 0,
-          color: Colors.white,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-            side: BorderSide(color: colors.outlineVariant),
-          ),
-          child: const ListTile(
-            contentPadding: EdgeInsets.all(16),
-            leading: Icon(Icons.event_available_outlined, size: 32),
-            title: Text('Prossima scadenza'),
-            subtitle: Text('Funzionalità in arrivo'),
-          ),
+        // Riepilogo reale del piano e della prossima scadenza.
+        GroupPlanOverview(
+          key: ValueKey('plan_overview_${group.id}'),
+          groupId: group.id,
+          onOpenPlan: onOpenPlan,
         ),
 
         const SizedBox(height: 24),

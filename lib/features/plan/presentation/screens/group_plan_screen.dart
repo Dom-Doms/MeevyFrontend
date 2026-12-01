@@ -167,7 +167,13 @@ class GroupPlanScreen extends StatelessWidget {
           tooltip: 'Torna alla dashboard',
           icon: const Icon(Icons.arrow_back),
           onPressed: () {
-            context.go(AppRoutes.groupDashboard(group.id));
+            // Torna alla Dashboard precedente quando possibile.
+            if (context.canPop()) {
+              context.pop();
+            } else {
+              // Supporta anche l'apertura diretta della route.
+              context.go(AppRoutes.groupDashboard(group.id));
+            }
           },
         ),
         title: const Text('Piano di studio'),

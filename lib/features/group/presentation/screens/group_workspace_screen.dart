@@ -40,7 +40,7 @@ class GroupWorkspaceScreen extends StatelessWidget {
   final VoidCallback onBack;
   final ValueChanged<GroupWorkspacePage> onOpenPage;
   //plan
-  final VoidCallback onOpenPlan;
+  final Future<void> Function() onOpenPlan;
 
   final VoidCallback? onEdit;
   final VoidCallback? onLeave;
