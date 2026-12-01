@@ -23,6 +23,10 @@ abstract final class AppRoutes {
   static String groupCalendar(int groupId) =>
       '${groupDashboard(groupId)}/calendar';
 
+  // Apre il Calendario mostrando solo le sessioni Pomodoro.
+  static String groupPomodoros(int groupId) =>
+      '${groupCalendar(groupId)}?view=pomodoro';
+
   // Timer condiviso associato a un evento del Calendario.
   static String groupPomodoro(int groupId, int eventId) =>
       '${groupCalendar(groupId)}/pomodoro/$eventId';

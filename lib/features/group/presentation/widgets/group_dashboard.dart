@@ -13,6 +13,7 @@ class GroupDashboard extends StatelessWidget {
   final VoidCallback onOpenSettings;
   final Future<void> Function() onOpenPlan;
   final VoidCallback onOpenCalendar;
+  final VoidCallback onOpenPomodoro;
 
   const GroupDashboard({
     super.key,
@@ -21,6 +22,7 @@ class GroupDashboard extends StatelessWidget {
     required this.onOpenSettings,
     required this.onOpenPlan,
     required this.onOpenCalendar,
+    required this.onOpenPomodoro,
   });
 
   @override
@@ -95,10 +97,11 @@ class GroupDashboard extends StatelessWidget {
                 ),
                 SizedBox(
                   width: itemWidth,
-                  child: const _DashboardTile(
+                  child: _DashboardTile(
                     title: 'Pomodoro',
                     description: 'Sessioni di gruppo',
                     icon: Icons.timer_outlined,
+                    onTap: onOpenPomodoro,
                   ),
                 ),
                 SizedBox(

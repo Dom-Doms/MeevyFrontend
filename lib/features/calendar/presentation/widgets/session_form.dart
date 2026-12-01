@@ -15,9 +15,14 @@ import '../view_models/calendar_view_model.dart';
  * attraverso CalendarViewModel.
  */
 class SessionForm extends StatefulWidget {
-  const SessionForm({super.key, required this.initialDay});
+  const SessionForm({
+    super.key,
+    required this.initialDay,
+    this.initialType = CalendarEventType.inPresence,
+  });
 
   final DateTime initialDay;
+  final CalendarEventType initialType;
 
   @override
   State<SessionForm> createState() => _SessionFormState();
@@ -31,7 +36,7 @@ class _SessionFormState extends State<SessionForm> {
   final _locationController = TextEditingController();
   final _limitController = TextEditingController(text: '10');
 
-  CalendarEventType _type = CalendarEventType.inPresence;
+  late CalendarEventType _type;
   SessionStartMode _startMode = SessionStartMode.scheduled;
 
   int _studyMinutes = 25;
@@ -46,6 +51,9 @@ class _SessionFormState extends State<SessionForm> {
   @override
   void initState() {
     super.initState();
+
+    // Utilizza il tipo scelto dalla schermata chiamante.
+    _type = widget.initialType;
 
     final now = DateTime.now();
     final selected = widget.initialDay;

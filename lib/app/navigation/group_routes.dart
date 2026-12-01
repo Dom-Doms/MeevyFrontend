@@ -230,6 +230,10 @@ class _GroupPage extends StatelessWidget {
         context.push<void>(AppRoutes.groupCalendar(group.id));
       },
 
+      onOpenPomodoro: () {
+        context.push<void>(AppRoutes.groupPomodoros(group.id));
+      },
+
       onEdit: viewModel.isSaving || viewModel.isLoading
           ? null
           : () => GroupActions.save(context, group: group),
@@ -367,7 +371,10 @@ class _GroupCalendarPage extends StatelessWidget {
         // richiederà una sorgente IANA affidabile.
         zoneId: 'Europe/Rome',
       )..load(),
-      child: GroupCalendarScreen(group: group),
+      child: GroupCalendarScreen(
+        group: group,
+        pomodoroOnly: state.uri.queryParameters['view'] == 'pomodoro',
+      ),
     );
   }
 }

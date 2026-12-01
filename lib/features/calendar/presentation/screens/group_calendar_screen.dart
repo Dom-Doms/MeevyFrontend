@@ -18,8 +18,13 @@ import '../widgets/session_form.dart';
  */
 class GroupCalendarScreen extends StatelessWidget {
   final StudyGroup group;
+  final bool pomodoroOnly;
 
-  const GroupCalendarScreen({super.key, required this.group});
+  const GroupCalendarScreen({
+    super.key,
+    required this.group,
+    this.pomodoroOnly = false,
+  });
 
   static const _months = [
     'gennaio',
@@ -58,7 +63,12 @@ class GroupCalendarScreen extends StatelessWidget {
         '${_weekdays[day.weekday - 1]} '
         '${day.day} ${_months[day.month - 1]}';
 
-    final events = vm.selectedEvents;
+    final events = pomodoroOnly
+        ? vm.selectedEvents
+              .where((event) => event.type == CalendarEventType.pomodoro)
+              .toList()
+        : vm.selectedEvents;
+
     final items = vm.selectedItems;
 
     return Scaffold(
@@ -71,7 +81,7 @@ class GroupCalendarScreen extends StatelessWidget {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Calendario'),
+            Text(pomodoroOnly ? 'Pomodoro di gruppo' : 'Calendario'),
             Text(
               group.name,
               maxLines: 1,
@@ -98,7 +108,9 @@ class GroupCalendarScreen extends StatelessWidget {
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    'Calendario del gruppo',
+                    pomodoroOnly
+                        ? 'Sessioni Pomodoro'
+                        : 'Calendario del gruppo',
                     style: theme.textTheme.titleLarge?.copyWith(
                       fontWeight: FontWeight.w600,
                     ),
@@ -110,7 +122,9 @@ class GroupCalendarScreen extends StatelessWidget {
             const SizedBox(height: 4),
 
             Text(
-              'Sessioni e scadenze del tuo gruppo.',
+              pomodoroOnly
+                  ? 'Organizza le sessioni Pomodoro del gruppo.'
+                  : 'Sessioni e scadenze del tuo gruppo.',
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: colors.onSurfaceVariant,
               ),
@@ -170,7 +184,7 @@ class GroupCalendarScreen extends StatelessWidget {
                   ),
 
                   Text(
-                    '${events.length + items.length} elementi',
+                    '${events.length + (pomodoroOnly ? 0 : items.length)} elementi',
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: colors.onSurfaceVariant,
                     ),
@@ -180,7 +194,7 @@ class GroupCalendarScreen extends StatelessWidget {
 
               const SizedBox(height: 14),
 
-              if (events.isEmpty && items.isEmpty)
+              if (events.isEmpty && (pomodoroOnly || items.isEmpty))
                 Card(
                   color: Colors.white,
                   elevation: 0,
@@ -188,17 +202,16 @@ class GroupCalendarScreen extends StatelessWidget {
                     borderRadius: BorderRadius.circular(16),
                     side: BorderSide(color: colors.outlineVariant),
                   ),
-                  child: const Padding(
-                    padding: EdgeInsets.all(24),
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
                     child: Column(
                       children: [
-                        Icon(Icons.event_available_outlined, size: 40),
-
-                        SizedBox(height: 12),
-
+                        const Icon(Icons.event_available_outlined, size: 40),
+                        const SizedBox(height: 12),
                         Text(
-                          'Nessuna sessione o scadenza '
-                          'per questo giorno.',
+                          pomodoroOnly
+                              ? 'Nessuna sessione Pomodoro per questo giorno.'
+                              : 'Nessuna sessione o scadenza per questo giorno.',
                           textAlign: TextAlign.center,
                         ),
                       ],
@@ -230,18 +243,19 @@ class GroupCalendarScreen extends StatelessWidget {
                 ),
 
               // Attività provenienti dal Piano condiviso.
-              for (final item in items)
-                CalendarPlanTile(
-                  item: item,
-                  onTap: () async {
-                    await context.push<void>(AppRoutes.groupPlan(group.id));
+              if (!pomodoroOnly)
+                for (final item in items)
+                  CalendarPlanTile(
+                    item: item,
+                    onTap: () async {
+                      await context.push<void>(AppRoutes.groupPlan(group.id));
 
-                    // Il Piano potrebbe essere stato modificato.
-                    if (context.mounted) {
-                      await vm.load();
-                    }
-                  },
-                ),
+                      // Il Piano potrebbe essere stato modificato.
+                      if (context.mounted) {
+                        await vm.load();
+                      }
+                    },
+                  ),
             ],
           ],
         ),
@@ -273,7 +287,12 @@ class GroupCalendarScreen extends StatelessWidget {
             ),
             child: SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-              child: SessionForm(initialDay: vm.selectedDay),
+              child: SessionForm(
+                initialDay: vm.selectedDay,
+                initialType: pomodoroOnly
+                    ? CalendarEventType.pomodoro
+                    : CalendarEventType.inPresence,
+              ),
             ),
           ),
         );
