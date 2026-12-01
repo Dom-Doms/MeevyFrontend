@@ -10,7 +10,9 @@ import '../session/session_view_model.dart';
 import '../../features/auth/data/repositories/auth_repository.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/auth/presentation/view_models/login_view_model.dart';
-
+import '../../features/admin/data/repositories/admin_repository.dart';
+import '../../features/admin/presentation/screens/admin_screen.dart';
+import '../../features/admin/presentation/view_models/admin_view_model.dart';
 import '../../features/pomodoro/presentation/screens/guest_pomodoro_screen.dart';
 import '../../features/pomodoro/presentation/screens/pomodoro_screen.dart';
 import '../../features/pomodoro/presentation/view_models/pomodoro_view_model.dart';
@@ -182,6 +184,19 @@ abstract final class AppRouter {
                       child: const ProfileScreen(),
                     );
                   },
+                  routes: [
+                    GoRoute(
+                      path: 'admin',
+                      builder: (context, state) {
+                        return ChangeNotifierProvider(
+                          create: (context) => AdminViewModel(
+                            AdminRepository(context.read<Dio>()),
+                          )..load(),
+                          child: const AdminScreen(),
+                        );
+                      },
+                    ),
+                  ],
                 ),
               ],
             ),
