@@ -1,7 +1,7 @@
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-
+import 'package:go_router/go_router.dart';
+import '../../../../app/navigation/app_routes.dart';
 import '../../../../app/session/session_view_model.dart';
 import '../../data/models/user_profile.dart';
 import '../view_models/profile_view_model.dart';
@@ -19,11 +19,8 @@ class ProfileScreen extends StatelessWidget {
         child: Consumer<ProfileViewModel>(
           builder: (context, viewModel, _) {
             // Primo caricamento.
-            if (viewModel.isLoading &&
-                viewModel.profile == null) {
-              return const Center(
-                child: CircularProgressIndicator(),
-              );
+            if (viewModel.isLoading && viewModel.profile == null) {
+              return const Center(child: CircularProgressIndicator());
             }
 
             final profile = viewModel.profile;
@@ -44,10 +41,7 @@ class ProfileScreen extends StatelessWidget {
    * Mostra un errore quando il profilo
    * non è stato ancora recuperato.
    */
-  Widget _buildError(
-      BuildContext context,
-      ProfileViewModel viewModel,
-      ) {
+  Widget _buildError(BuildContext context, ProfileViewModel viewModel) {
     return Center(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
@@ -58,8 +52,7 @@ class ProfileScreen extends StatelessWidget {
             const SizedBox(height: 16),
 
             Text(
-              viewModel.errorMessage ??
-                  'Impossibile caricare il profilo.',
+              viewModel.errorMessage ?? 'Impossibile caricare il profilo.',
               textAlign: TextAlign.center,
             ),
 
@@ -88,10 +81,10 @@ class ProfileScreen extends StatelessWidget {
   //Contenuto principale della schermata.
 
   Widget _buildProfile(
-      BuildContext context,
-      ProfileViewModel viewModel,
-      UserProfile profile,
-      ) {
+    BuildContext context,
+    ProfileViewModel viewModel,
+    UserProfile profile,
+  ) {
     final colors = Theme.of(context).colorScheme;
 
     return RefreshIndicator(
@@ -100,21 +93,16 @@ class ProfileScreen extends StatelessWidget {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(20),
         children: [
-
           MeevyPageHeader(
             title: 'Il mio profilo',
             actions: [
               IconButton(
                 tooltip: 'Aggiorna profilo',
-                onPressed: viewModel.isLoading
-                    ? null
-                    : viewModel.loadProfile,
+                onPressed: viewModel.isLoading ? null : viewModel.loadProfile,
                 icon: const Icon(Icons.refresh),
               ),
             ],
           ),
-
-
 
           const SizedBox(height: 24),
 
@@ -130,10 +118,7 @@ class ProfileScreen extends StatelessWidget {
                     backgroundColor: colors.primaryContainer,
                     child: Text(
                       profile.initials,
-                      style: Theme.of(context)
-                          .textTheme
-                          .titleLarge
-                          ?.copyWith(
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
                         color: colors.onPrimaryContainer,
                       ),
                     ),
@@ -143,21 +128,16 @@ class ProfileScreen extends StatelessWidget {
 
                   Expanded(
                     child: Column(
-                      crossAxisAlignment:
-                      CrossAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           profile.displayName,
-                          style: Theme.of(context)
-                              .textTheme
-                              .titleLarge,
+                          style: Theme.of(context).textTheme.titleLarge,
                         ),
                         const SizedBox(height: 4),
                         Text(
                           profile.email,
-                          style: TextStyle(
-                            color: colors.onSurfaceVariant,
-                          ),
+                          style: TextStyle(color: colors.onSurfaceVariant),
                         ),
                       ],
                     ),
@@ -190,10 +170,7 @@ class ProfileScreen extends StatelessWidget {
 
           const SizedBox(height: 28),
 
-          Text(
-            'Account',
-            style: Theme.of(context).textTheme.titleLarge,
-          ),
+          Text('Account', style: Theme.of(context).textTheme.titleLarge),
 
           const SizedBox(height: 12),
 
@@ -256,6 +233,22 @@ class ProfileScreen extends StatelessWidget {
             ),
           ),
 
+          // Accesso riservato agli amministratori.
+          if (profile.platformRole == PlatformRole.admin) ...[
+            const SizedBox(height: 20),
+
+            Card(
+              elevation: 0,
+              child: ListTile(
+                leading: const Icon(Icons.admin_panel_settings_outlined),
+                title: const Text('Amministrazione'),
+                subtitle: const Text('Statistiche e gestione degli utenti'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push(AppRoutes.admin),
+              ),
+            ),
+          ],
+
           const SizedBox(height: 32),
 
           // Riutilizza il logout già gestito
@@ -269,9 +262,7 @@ class ProfileScreen extends StatelessWidget {
             style: OutlinedButton.styleFrom(
               foregroundColor: colors.error,
               side: BorderSide(color: colors.error),
-              padding: const EdgeInsets.symmetric(
-                vertical: 16,
-              ),
+              padding: const EdgeInsets.symmetric(vertical: 16),
             ),
           ),
 

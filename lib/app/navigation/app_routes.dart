@@ -10,11 +10,11 @@ abstract final class AppRoutes {
   static const sessionError = '/session-error';
   static const login = '/login';
   static const guest = '/guest';
-
   static const subjects = '/subjects';
   static const groups = '/groups';
   static const pomodoro = '/pomodoro';
   static const profile = '/profile';
+  static const admin = '$profile/admin';
   static const register = '/register';
   // Piano di studio condiviso del gruppo.
   static String groupPlan(int groupId) => '${groupDashboard(groupId)}/plan';
