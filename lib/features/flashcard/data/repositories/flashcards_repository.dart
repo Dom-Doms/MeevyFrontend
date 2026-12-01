@@ -38,21 +38,55 @@ class FlashcardsRepository {
     required int id,
     required String question,
     required String answer,
+    required int version,
+    required String token,
   }) async {
     final response = await _dio.put<Map<String, dynamic>>(
       '/flashcards/$id',
-      data: {'question': question, 'answer': answer},
+      data: {
+        'question': question,
+        'answer': answer,
+        'version': version,
+        'token': token,
+      },
     );
 
-    return PersonalFlashcard.fromJson(response.data!);
+    final data = response.data;
+
+    if (data == null) {
+      throw const FormatException('Risposta della modifica non valida.');
+    }
+
+    return PersonalFlashcard.fromJson(data);
   }
 
+  // Duplica una flashcard personale nella stessa materia.
+  // La copia è indipendente dall'originale.
   Future<PersonalFlashcard> duplicate(int id) async {
     final response = await _dio.post<Map<String, dynamic>>(
       '/flashcards/$id/duplicate',
     );
 
-    return PersonalFlashcard.fromJson(response.data!);
+    final data = response.data;
+
+    if (data == null) {
+      throw const FormatException('Risposta della duplicazione non valida.');
+    }
+
+    return PersonalFlashcard.fromJson(data);
+  }
+
+  // Recupera la versione più recente prima della modifica.
+  Future<PersonalFlashcard> getById(int id) async {
+    final response = await _dio.get<Map<String, dynamic>>('/flashcards/$id');
+
+    final data = response.data;
+
+    if (data == null) {
+      throw const FormatException('Risposta della flashcard non valida.');
+    }
+
+    return PersonalFlashcard.fromJson(data);
   }
 
   Future<void> delete(int id) async {
