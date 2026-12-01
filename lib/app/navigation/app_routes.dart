@@ -19,6 +19,10 @@ abstract final class AppRoutes {
   // Piano di studio condiviso del gruppo.
   static String groupPlan(int groupId) => '${groupDashboard(groupId)}/plan';
 
+  // Calendario del gruppo.
+  static String groupCalendar(int groupId) =>
+      '${groupDashboard(groupId)}/calendar';
+
   // Navigazione delle materie.
   static String subject(int subjectId) => '$subjects/$subjectId';
 

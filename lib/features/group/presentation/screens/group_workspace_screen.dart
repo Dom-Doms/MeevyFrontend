@@ -41,7 +41,7 @@ class GroupWorkspaceScreen extends StatelessWidget {
   final ValueChanged<GroupWorkspacePage> onOpenPage;
   //plan
   final Future<void> Function() onOpenPlan;
-
+  final VoidCallback onOpenCalendar;
   final VoidCallback? onEdit;
   final VoidCallback? onLeave;
 
@@ -54,6 +54,7 @@ class GroupWorkspaceScreen extends StatelessWidget {
     required this.onEdit,
     required this.onLeave,
     required this.onOpenPlan,
+    required this.onOpenCalendar,
   });
 
   @override
@@ -207,6 +208,7 @@ class GroupWorkspaceScreen extends StatelessWidget {
         return GroupDashboard(
           group: group,
           onOpenPlan: onOpenPlan,
+          onOpenCalendar: onOpenCalendar,
           onOpenMembers: () {
             onOpenPage(GroupWorkspacePage.members);
           },

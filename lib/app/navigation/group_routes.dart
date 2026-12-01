@@ -4,7 +4,9 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import 'app_routes.dart';
-
+import '../../features/calendar/data/repositories/calendar_repository.dart';
+import '../../features/calendar/presentation/view_models/calendar_view_model.dart';
+import '../../features/calendar/presentation/screens/group_calendar_screen.dart';
 import '../../features/group/data/repositories/groups_repository.dart';
 import '../../features/group/presentation/screens/groups_screen.dart';
 import '../../features/group/presentation/screens/group_workspace_screen.dart';
@@ -55,6 +57,12 @@ abstract final class GroupRoutes {
                           path: 'plan',
                           builder: (context, state) =>
                               _GroupPlanPage(state: state),
+                        ),
+                        // Calendario condiviso.
+                        GoRoute(
+                          path: 'calendar',
+                          builder: (context, state) =>
+                              _GroupCalendarPage(state: state),
                         ),
                         GoRoute(
                           path: 'members',
@@ -131,6 +139,10 @@ class _GroupPage extends StatelessWidget {
         // push permette di attendere il ritorno dal Piano.
         // Il riepilogo della Dashboard potrà così ricaricarsi.
         await context.push<void>(AppRoutes.groupPlan(group.id));
+      },
+
+      onOpenCalendar: () {
+        context.push<void>(AppRoutes.groupCalendar(group.id));
       },
 
       onEdit: viewModel.isSaving || viewModel.isLoading
@@ -221,6 +233,56 @@ class _GroupPlanPage extends StatelessWidget {
         groupId: group.id,
       )..load(),
       child: GroupPlanScreen(group: group),
+    );
+  }
+}
+
+/*
+ * Costruisce la schermata Calendario del gruppo.
+ *
+ * Riutilizza il GroupsViewModel della ShellRoute.
+ * Ogni gruppo dispone del proprio CalendarViewModel.
+ */
+class _GroupCalendarPage extends StatelessWidget {
+  final GoRouterState state;
+
+  const _GroupCalendarPage({required this.state});
+
+  @override
+  Widget build(BuildContext context) {
+    final groups = context.watch<GroupsViewModel>();
+
+    final groupId = int.tryParse(state.pathParameters['groupId'] ?? '');
+
+    if (groupId == null || groupId <= 0) {
+      return const _GroupMessage(message: 'Gruppo non disponibile.');
+    }
+
+    final group = groups.findById(groupId);
+
+    if (group == null) {
+      if (groups.isLoading) {
+        return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      }
+
+      return _GroupMessage(
+        message: groups.errorMessage ?? 'Gruppo non disponibile.',
+        onRetry: groups.errorMessage == null ? null : groups.load,
+      );
+    }
+
+    return ChangeNotifierProvider(
+      key: ValueKey('calendar_${group.id}'),
+      create: (context) => CalendarViewModel(
+        CalendarRepository(context.read<Dio>()),
+        groupId: group.id,
+
+        // Configurazione attuale per il calendario italiano.
+        // L'estensione ai fusi dei singoli dispositivi
+        // richiederà una sorgente IANA affidabile.
+        zoneId: 'Europe/Rome',
+      )..load(),
+      child: GroupCalendarScreen(group: group),
     );
   }
 }

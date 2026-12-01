@@ -12,6 +12,7 @@ class GroupDashboard extends StatelessWidget {
   final VoidCallback onOpenMembers;
   final VoidCallback onOpenSettings;
   final Future<void> Function() onOpenPlan;
+  final VoidCallback onOpenCalendar;
 
   const GroupDashboard({
     super.key,
@@ -19,6 +20,7 @@ class GroupDashboard extends StatelessWidget {
     required this.onOpenMembers,
     required this.onOpenSettings,
     required this.onOpenPlan,
+    required this.onOpenCalendar,
   });
 
   @override
@@ -101,10 +103,11 @@ class GroupDashboard extends StatelessWidget {
                 ),
                 SizedBox(
                   width: itemWidth,
-                  child: const _DashboardTile(
+                  child: _DashboardTile(
                     title: 'Calendario',
                     description: 'Eventi e scadenze',
                     icon: Icons.calendar_month_outlined,
+                    onTap: onOpenCalendar,
                   ),
                 ),
                 SizedBox(
