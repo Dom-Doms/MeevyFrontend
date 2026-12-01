@@ -1,5 +1,3 @@
-
-
 import 'package:dio/dio.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
@@ -115,6 +113,14 @@ class GroupResourcesViewModel extends ChangeNotifier {
 
     if (invalid) {
       _uploadMessage = 'Uno o più file sono vuoti o non disponibili.';
+      notifyListeners();
+      return;
+    }
+    // Il backend accetta al massimo 20 MB per file.
+    const maxFileSize = 20 * 1024 * 1024;
+
+    if (files.any((file) => file.size > maxFileSize)) {
+      _uploadMessage = 'Ogni documento può occupare al massimo 20 MB.';
       notifyListeners();
       return;
     }

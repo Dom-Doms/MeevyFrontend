@@ -15,6 +15,7 @@ class GroupDashboard extends StatelessWidget {
   final VoidCallback onOpenCalendar;
   final VoidCallback onOpenPomodoro;
   final VoidCallback onOpenFlashcards;
+  final VoidCallback onOpenResources;
 
   const GroupDashboard({
     super.key,
@@ -25,6 +26,7 @@ class GroupDashboard extends StatelessWidget {
     required this.onOpenCalendar,
     required this.onOpenPomodoro,
     required this.onOpenFlashcards,
+    required this.onOpenResources,
   });
 
   @override
@@ -83,10 +85,11 @@ class GroupDashboard extends StatelessWidget {
               children: [
                 SizedBox(
                   width: itemWidth,
-                  child: const _DashboardTile(
+                  child: _DashboardTile(
                     title: 'Appunti',
                     description: 'Materiale condiviso',
                     icon: Icons.folder_open_outlined,
+                    onTap: onOpenResources,
                   ),
                 ),
                 SizedBox(
