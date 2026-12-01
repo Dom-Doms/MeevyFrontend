@@ -1,14 +1,21 @@
+import 'flashcard_content.dart';
+
 /*
  * Rappresenta una flashcard condivisa con un gruppo.
  *
  * I campi corrispondono al GroupFlashcardResponse
  * restituito dal backend.
  */
-class GroupFlashcard {
+class GroupFlashcard implements FlashcardContent {
   final int id;
   final int ownerId;
+
+  @override
   final String question;
+
+  @override
   final String answer;
+
   final int version;
   final bool isOwner;
   final bool canEdit;

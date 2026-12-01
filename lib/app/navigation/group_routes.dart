@@ -34,6 +34,13 @@ import '../../features/calendar/presentation/view_models/participants_view_model
 
 import '../../features/pomodoro/data/service/pomodoro_socket_service.dart';
 
+// Flashcard condivise.
+import '../../features/flashcard/data/repositories/group_flashcards_repository.dart';
+import '../../features/flashcard/presentation/view_models/group_flashcards_view_model.dart';
+import '../../features/flashcard/presentation/screens/group_flashcards_screen.dart';
+import '../../features/flashcard/presentation/screens/group_flashcard_detail_screen.dart';
+import '../../features/flashcard/presentation/screens/group_flashcards_review_page.dart';
+
 abstract final class GroupRoutes {
   static StatefulShellBranch create() {
     return StatefulShellBranch(
@@ -67,6 +74,95 @@ abstract final class GroupRoutes {
                         page: GroupWorkspacePage.dashboard,
                       ),
                       routes: [
+                        /*
+                       * Condivide il ViewModel delle flashcard tra
+                       * elenco e dettaglio.
+                       *
+                       * Il ViewModel viene creato per il gruppo selezionato.
+                       */
+                        ShellRoute(
+                          builder: (context, state, child) {
+                            final groupId = int.tryParse(
+                              state.pathParameters['groupId'] ?? '',
+                            );
+
+                            if (groupId == null || groupId <= 0) {
+                              return const _GroupMessage(
+                                message: 'Gruppo non disponibile.',
+                              );
+                            }
+
+                            return ChangeNotifierProvider(
+                              key: ValueKey('group_flashcards_$groupId'),
+                              create: (context) => GroupFlashcardsViewModel(
+                                GroupFlashcardsRepository(context.read<Dio>()),
+                                groupId: groupId,
+                              )..load(),
+                              child: child,
+                            );
+                          },
+
+                          routes: [
+                            // Elenco delle flashcard del gruppo.
+                            GoRoute(
+                              path: 'flashcards',
+                              builder: (context, state) {
+                                final groupId = int.tryParse(
+                                  state.pathParameters['groupId'] ?? '',
+                                );
+
+                                if (groupId == null || groupId <= 0) {
+                                  return const _GroupMessage(
+                                    message: 'Gruppo non disponibile.',
+                                  );
+                                }
+
+                                final groups = context.watch<GroupsViewModel>();
+                                final group = groups.findById(groupId);
+
+                                if (group == null) {
+                                  return const _GroupMessage(
+                                    message: 'Gruppo non disponibile.',
+                                  );
+                                }
+
+                                return GroupFlashcardsScreen(
+                                  groupId: group.id,
+                                  groupName: group.name,
+                                );
+                              },
+
+                              routes: [
+                                // Ripasso delle flashcard condivise.
+                                GoRoute(
+                                  path: 'review',
+                                  builder: (context, state) =>
+                                      const GroupFlashcardsReviewPage(),
+                                ),
+                                // Dettaglio della singola flashcard.
+                                GoRoute(
+                                  path: ':flashcardId',
+                                  builder: (context, state) {
+                                    final cardId = int.tryParse(
+                                      state.pathParameters['flashcardId'] ?? '',
+                                    );
+
+                                    if (cardId == null || cardId <= 0) {
+                                      return const _GroupMessage(
+                                        message: 'Flashcard non valida.',
+                                      );
+                                    }
+
+                                    return GroupFlashcardDetailScreen(
+                                      cardId: cardId,
+                                    );
+                                  },
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+
                         // Piano di studio condiviso.
                         GoRoute(
                           path: 'plan',
@@ -242,6 +338,10 @@ class _GroupPage extends StatelessWidget {
 
       onOpenPomodoro: () {
         context.push<void>(AppRoutes.groupPomodoros(group.id));
+      },
+
+      onOpenFlashcards: () {
+        context.push<void>(AppRoutes.groupFlashcards(group.id));
       },
 
       onEdit: viewModel.isSaving || viewModel.isLoading

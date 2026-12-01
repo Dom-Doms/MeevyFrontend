@@ -1,8 +1,8 @@
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../view_models/group_flashcards_view_model.dart';
+import '../widgets/subject_picker.dart';
 
 /*
  * Dettaglio di una flashcard condivisa.
@@ -14,10 +14,38 @@ import '../view_models/group_flashcards_view_model.dart';
 class GroupFlashcardDetailScreen extends StatelessWidget {
   final int cardId;
 
-  const GroupFlashcardDetailScreen({
-    super.key,
-    required this.cardId,
-  });
+  const GroupFlashcardDetailScreen({super.key, required this.cardId});
+
+  /*
+ * Duplica la flashcard condivisa nella materia
+ * personale selezionata dall'utente.
+ *
+ * Non modifica la flashcard originale.
+ */
+  Future<void> _duplicate(
+    BuildContext context,
+    GroupFlashcardsViewModel vm,
+  ) async {
+    final subjectId = await SubjectPicker.pick(context);
+
+    if (!context.mounted || subjectId == null) {
+      return;
+    }
+
+    final success = await vm.duplicate(cardId: cardId, subjectId: subjectId);
+
+    if (!context.mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          success
+              ? 'Flashcard copiata nella materia personale.'
+              : (vm.actionError ?? 'Impossibile duplicare la flashcard.'),
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -25,34 +53,29 @@ class GroupFlashcardDetailScreen extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
 
-    final matches = vm.cards.where(
-          (card) => card.id == cardId,
-    );
+    final matches = vm.cards.where((card) => card.id == cardId);
 
     if (matches.isEmpty) {
       return Scaffold(
-        appBar: AppBar(
-          title: const Text('Dettaglio flashcard'),
-        ),
+        appBar: AppBar(title: const Text('Dettaglio flashcard')),
         body: Center(
           child: vm.isLoading
               ? const CircularProgressIndicator()
               : Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                vm.errorMessage ??
-                    'Flashcard non disponibile.',
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 16),
-              OutlinedButton.icon(
-                onPressed: vm.isLoading ? null : vm.load,
-                icon: const Icon(Icons.refresh),
-                label: const Text('Riprova'),
-              ),
-            ],
-          ),
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      vm.errorMessage ?? 'Flashcard non disponibile.',
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 16),
+                    OutlinedButton.icon(
+                      onPressed: vm.isLoading ? null : vm.load,
+                      icon: const Icon(Icons.refresh),
+                      label: const Text('Riprova'),
+                    ),
+                  ],
+                ),
         ),
       );
     }
@@ -60,9 +83,7 @@ class GroupFlashcardDetailScreen extends StatelessWidget {
     final card = matches.first;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Dettaglio flashcard'),
-      ),
+      appBar: AppBar(title: const Text('Dettaglio flashcard')),
 
       body: SafeArea(
         top: false,
@@ -129,6 +150,25 @@ class GroupFlashcardDetailScreen extends StatelessWidget {
                     style: theme.textTheme.bodyMedium,
                   ),
                 ),
+
+                const SizedBox(height: 24),
+
+                // Duplica la flashcard in una materia personale.
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: vm.isLoading || vm.isSaving
+                        ? null
+                        : () => _duplicate(context, vm),
+                    icon: const Icon(Icons.copy_outlined),
+                    label: const Text('Duplica in una materia'),
+                  ),
+                ),
+
+                if (vm.isSaving) ...[
+                  const SizedBox(height: 12),
+                  const LinearProgressIndicator(),
+                ],
               ],
             ),
           ],
@@ -163,9 +203,7 @@ class _DetailSection extends StatelessWidget {
       color: colors.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
-        side: BorderSide(
-          color: colors.outlineVariant,
-        ),
+        side: BorderSide(color: colors.outlineVariant),
       ),
       child: Padding(
         padding: const EdgeInsets.all(18),
@@ -185,10 +223,7 @@ class _DetailSection extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 18),
-            Text(
-              content,
-              style: theme.textTheme.bodyLarge,
-            ),
+            Text(content, style: theme.textTheme.bodyLarge),
           ],
         ),
       ),

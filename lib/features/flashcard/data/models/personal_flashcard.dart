@@ -1,11 +1,16 @@
+import 'flashcard_content.dart';
+
 /*
  * Flashcard personale associata a una materia.
  * Contiene domanda, risposta e metadati del backend.
  */
-class PersonalFlashcard {
+class PersonalFlashcard implements FlashcardContent {
   final int id;
   final int? subjectId;
+  @override
   final String question;
+
+  @override
   final String answer;
   final DateTime createdAt;
   final DateTime updatedAt;
