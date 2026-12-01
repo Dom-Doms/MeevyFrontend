@@ -150,27 +150,27 @@ class GroupFlashcardDetailScreen extends StatelessWidget {
                     style: theme.textTheme.bodyMedium,
                   ),
                 ),
-
-                const SizedBox(height: 24),
-
-                // Duplica la flashcard in una materia personale.
-                SizedBox(
-                  width: double.infinity,
-                  child: OutlinedButton.icon(
-                    onPressed: vm.isLoading || vm.isSaving
-                        ? null
-                        : () => _duplicate(context, vm),
-                    icon: const Icon(Icons.copy_outlined),
-                    label: const Text('Duplica in una materia'),
-                  ),
-                ),
-
-                if (vm.isSaving) ...[
-                  const SizedBox(height: 12),
-                  const LinearProgressIndicator(),
-                ],
               ],
             ),
+
+            const SizedBox(height: 24),
+
+            // Pulsante su una riga separata.
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                onPressed: vm.isLoading || vm.isSaving
+                    ? null
+                    : () => _duplicate(context, vm),
+                icon: const Icon(Icons.copy_outlined),
+                label: const Text('Duplica in una materia'),
+              ),
+            ),
+
+            if (vm.isSaving) ...[
+              const SizedBox(height: 12),
+              const LinearProgressIndicator(),
+            ],
           ],
         ),
       ),

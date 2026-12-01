@@ -147,6 +147,52 @@ class FlashcardSharesViewModel extends ChangeNotifier {
     }
   }
 
+  /*
+ * Revoca la condivisione con un singolo gruppo.
+ * Aggiorna l'elenco soltanto dopo la conferma del server.
+ */
+  Future<bool> removeShare(int groupId) async {
+    if (_disposed || _isLoading || _isSaving) {
+      return false;
+    }
+
+    if (!_shares.any((share) => share.groupId == groupId)) {
+      return false;
+    }
+
+    _isSaving = true;
+    _actionError = null;
+    notifyListeners();
+
+    try {
+      await _repository.removeShare(cardId: cardId, groupId: groupId);
+
+      if (_disposed) return false;
+
+      _shares = _shares.where((share) => share.groupId != groupId).toList();
+
+      return true;
+    } on DioException catch (error) {
+      if (_disposed) return false;
+
+      _actionError = error.response?.statusCode == 404
+          ? 'Condivisione non più disponibile.'
+          : 'Impossibile rimuovere la condivisione.';
+
+      return false;
+    } catch (_) {
+      if (!_disposed) {
+        _actionError = 'Errore durante la revoca.';
+      }
+      return false;
+    } finally {
+      if (!_disposed) {
+        _isSaving = false;
+        notifyListeners();
+      }
+    }
+  }
+
   @override
   void dispose() {
     _disposed = true;
