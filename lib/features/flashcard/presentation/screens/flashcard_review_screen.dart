@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -24,12 +23,10 @@ class FlashcardReviewScreen extends StatefulWidget {
   }) : cards = List.unmodifiable(cards);
 
   @override
-  State<FlashcardReviewScreen> createState() =>
-      _FlashcardReviewScreenState();
+  State<FlashcardReviewScreen> createState() => _FlashcardReviewScreenState();
 }
 
-class _FlashcardReviewScreenState
-    extends State<FlashcardReviewScreen> {
+class _FlashcardReviewScreenState extends State<FlashcardReviewScreen> {
   int _currentIndex = 0;
   bool _showAnswer = false;
   bool _finished = false;
@@ -85,17 +82,11 @@ class _FlashcardReviewScreenState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Ripasso flashcard'),
-      ),
+      appBar: AppBar(title: const Text('Ripasso flashcard')),
       body: SafeArea(
         top: false,
         child: widget.cards.isEmpty
-            ? const Center(
-          child: Text(
-            'Non ci sono flashcard da ripassare.',
-          ),
-        )
+            ? const Center(child: Text('Non ci sono flashcard da ripassare.'))
             : _finished
             ? _buildFinished(context)
             : _buildReview(context),
@@ -118,9 +109,7 @@ class _FlashcardReviewScreenState
     final isLast = _currentIndex == total - 1;
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        16, 12, 16, 20,
-      ),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -172,15 +161,11 @@ class _FlashcardReviewScreenState
               clipBehavior: Clip.antiAlias,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(24),
-                side: BorderSide(
-                  color: colors.outlineVariant,
-                ),
+                side: BorderSide(color: colors.outlineVariant),
               ),
               child: Semantics(
                 button: true,
-                label: _showAnswer
-                    ? 'Mostra la domanda'
-                    : 'Mostra la risposta',
+                label: _showAnswer ? 'Mostra la domanda' : 'Mostra la risposta',
                 child: InkWell(
                   key: const Key('review_card'),
                   onTap: _flipCard,
@@ -197,8 +182,7 @@ class _FlashcardReviewScreenState
                                 padding: const EdgeInsets.all(16),
                                 decoration: BoxDecoration(
                                   color: colors.primaryContainer,
-                                  borderRadius:
-                                  BorderRadius.circular(18),
+                                  borderRadius: BorderRadius.circular(18),
                                 ),
                                 child: Icon(
                                   _showAnswer
@@ -212,11 +196,8 @@ class _FlashcardReviewScreenState
                               const SizedBox(height: 24),
 
                               Text(
-                                _showAnswer
-                                    ? 'RISPOSTA'
-                                    : 'DOMANDA',
-                                style: theme.textTheme.labelLarge
-                                    ?.copyWith(
+                                _showAnswer ? 'RISPOSTA' : 'DOMANDA',
+                                style: theme.textTheme.labelLarge?.copyWith(
                                   color: colors.primary,
                                   letterSpacing: 1.5,
                                 ),
@@ -225,12 +206,9 @@ class _FlashcardReviewScreenState
                               const SizedBox(height: 20),
 
                               Text(
-                                _showAnswer
-                                    ? card.answer
-                                    : card.question,
+                                _showAnswer ? card.answer : card.question,
                                 textAlign: TextAlign.center,
-                                style: theme.textTheme.headlineSmall
-                                    ?.copyWith(
+                                style: theme.textTheme.headlineSmall?.copyWith(
                                   fontWeight: FontWeight.w500,
                                 ),
                               ),
@@ -242,8 +220,7 @@ class _FlashcardReviewScreenState
                                     ? 'Tocca per rivedere la domanda'
                                     : 'Tocca per mostrare la risposta',
                                 textAlign: TextAlign.center,
-                                style: theme.textTheme.bodySmall
-                                    ?.copyWith(
+                                style: theme.textTheme.bodySmall?.copyWith(
                                   color: colors.onSurfaceVariant,
                                 ),
                               ),
@@ -266,9 +243,7 @@ class _FlashcardReviewScreenState
             children: [
               Expanded(
                 child: OutlinedButton.icon(
-                  onPressed: _currentIndex > 0
-                      ? _previous
-                      : null,
+                  onPressed: _currentIndex > 0 ? _previous : null,
                   icon: const Icon(Icons.arrow_back),
                   label: const Text('Precedente'),
                 ),
@@ -279,14 +254,8 @@ class _FlashcardReviewScreenState
               Expanded(
                 child: FilledButton.icon(
                   onPressed: _next,
-                  icon: Icon(
-                    isLast
-                        ? Icons.check
-                        : Icons.arrow_forward,
-                  ),
-                  label: Text(
-                    isLast ? 'Termina' : 'Successiva',
-                  ),
+                  icon: Icon(isLast ? Icons.check : Icons.arrow_forward),
+                  label: Text(isLast ? 'Termina' : 'Successiva'),
                 ),
               ),
             ],
@@ -312,11 +281,7 @@ class _FlashcardReviewScreenState
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
-              Icons.check_circle_outline,
-              size: 80,
-              color: colors.primary,
-            ),
+            Icon(Icons.check_circle_outline, size: 80, color: colors.primary),
 
             const SizedBox(height: 24),
 
@@ -330,7 +295,7 @@ class _FlashcardReviewScreenState
 
             Text(
               'Hai raggiunto la fine delle '
-                  '${widget.cards.length} flashcard.',
+              '${widget.cards.length} flashcard.',
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyLarge,
             ),
@@ -354,9 +319,7 @@ class _FlashcardReviewScreenState
                 onPressed: () {
                   context.pop();
                 },
-                child: const Text(
-                  'Torna alle flashcard',
-                ),
+                child: const Text('Torna alle flashcard'),
               ),
             ),
           ],

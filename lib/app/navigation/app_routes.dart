@@ -23,6 +23,14 @@ abstract final class AppRoutes {
   static String groupCalendar(int groupId) =>
       '${groupDashboard(groupId)}/calendar';
 
+  // Flashcard condivise del gruppo.
+  static String groupFlashcards(int groupId) =>
+      '${groupDashboard(groupId)}/flashcards';
+
+// Dettaglio della flashcard condivisa.
+  static String groupFlashcard(int groupId, int cardId) =>
+      '${groupFlashcards(groupId)}/$cardId';
+
   // Pagina autonoma con le sessioni Pomodoro del gruppo.
   static String groupPomodoros(int groupId) =>
       '${groupDashboard(groupId)}/pomodoros';
