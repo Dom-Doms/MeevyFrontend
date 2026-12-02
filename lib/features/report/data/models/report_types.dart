@@ -91,28 +91,34 @@ enum ReportPriority {
 }
 
 // Azione scelta quando una segnalazione viene risolta.
+
 enum ReportResolutionAction {
   none,
-  removeMember;
+  removeMember,
+  banUser;
 
   static ReportResolutionAction fromJson(String value) => switch (value) {
     'NONE' => none,
     'REMOVE_MEMBER' => removeMember,
+    'BAN_USER' => banUser,
     _ => throw FormatException('Azione non valida: $value'),
   };
 
   String get label => switch (this) {
     none => 'Nessuna sanzione',
     removeMember => 'Espelli dal gruppo',
+    banUser => 'Banna utente',
   };
 }
 
 // Operazioni registrate nello storico di moderazione.
+
 enum ReportHistoryAction {
   created,
   takenInCharge,
   escalated,
   memberRemoved,
+  userBanned,
   resolved,
   rejected;
 
@@ -121,6 +127,7 @@ enum ReportHistoryAction {
     'TAKEN_IN_CHARGE' => takenInCharge,
     'ESCALATED' => escalated,
     'MEMBER_REMOVED' => memberRemoved,
+    'USER_BANNED' => userBanned,
     'RESOLVED' => resolved,
     'REJECTED' => rejected,
     _ => throw FormatException('Operazione non valida: $value'),
@@ -131,6 +138,7 @@ enum ReportHistoryAction {
     takenInCharge => 'Presa in carico',
     escalated => 'Inoltrata',
     memberRemoved => 'Membro espulso',
+    userBanned => 'Utente bannato',
     resolved => 'Risolta',
     rejected => 'Rifiutata',
   };

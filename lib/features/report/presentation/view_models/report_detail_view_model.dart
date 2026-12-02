@@ -275,9 +275,13 @@ class ReportDetailViewModel extends ChangeNotifier {
       }
 
       if (status == 403) {
+        debugPrint(
+          'REPORT 403: ${error.requestOptions.method} '
+              '${error.requestOptions.path}',
+        );
+
         return 'Non hai i permessi per questa operazione.';
       }
-
       if (status == 404) {
         return 'Segnalazione non disponibile.';
       }
