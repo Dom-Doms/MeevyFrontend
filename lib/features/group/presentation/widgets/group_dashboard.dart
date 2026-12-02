@@ -34,24 +34,10 @@ class GroupDashboard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-
-    final memberLabel = group.memberCount == 1
-        ? '1 membro'
-        : '${group.memberCount} membri';
 
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        // Intestazione compatta del gruppo.
-        Text(
-          '$memberLabel · ${group.myRole.label}',
-          style: theme.textTheme.bodyMedium?.copyWith(
-            color: colors.onSurfaceVariant,
-          ),
-        ),
-
-        const SizedBox(height: 20),
 
         // Riepilogo reale del piano e della prossima scadenza.
         GroupPlanOverview(
@@ -89,7 +75,6 @@ class GroupDashboard extends StatelessWidget {
                   width: itemWidth,
                   child: _DashboardTile(
                     title: 'Appunti',
-                    description: 'Materiale condiviso',
                     icon: Icons.folder_open_outlined,
                     onTap: onOpenResources,
                   ),
@@ -98,7 +83,6 @@ class GroupDashboard extends StatelessWidget {
                   width: itemWidth,
                   child: _DashboardTile(
                     title: 'Flashcard',
-                    description: 'Ripassa insieme',
                     icon: Icons.style_outlined,
                     onTap: onOpenFlashcards,
                   ),
@@ -106,8 +90,7 @@ class GroupDashboard extends StatelessWidget {
                 SizedBox(
                   width: itemWidth,
                   child: _DashboardTile(
-                    title: 'Pomodoro',
-                    description: 'Sessioni di gruppo',
+                    title: 'Sessioni Pomodoro',
                     icon: Icons.timer_outlined,
                     onTap: onOpenPomodoro,
                   ),
@@ -116,7 +99,6 @@ class GroupDashboard extends StatelessWidget {
                   width: itemWidth,
                   child: _DashboardTile(
                     title: 'Calendario',
-                    description: 'Eventi e scadenze',
                     icon: Icons.calendar_month_outlined,
                     onTap: onOpenCalendar,
                   ),
@@ -125,7 +107,6 @@ class GroupDashboard extends StatelessWidget {
                   width: itemWidth,
                   child: _DashboardTile(
                     title: 'Membri',
-                    description: memberLabel,
                     icon: Icons.groups_outlined,
                     onTap: onOpenMembers,
                   ),
@@ -134,7 +115,6 @@ class GroupDashboard extends StatelessWidget {
                   width: itemWidth,
                   child: _DashboardTile(
                     title: 'Impostazioni',
-                    description: 'Gestisci il gruppo',
                     icon: Icons.settings_outlined,
                     onTap: onOpenSettings,
                   ),
@@ -145,7 +125,6 @@ class GroupDashboard extends StatelessWidget {
                     width: itemWidth,
                     child: _DashboardTile(
                       title: 'Segnalazioni',
-                      description: 'Gestisci le segnalazioni del gruppo',
                       icon: Icons.flag_outlined,
                       onTap: onOpenReports,
                     ),
@@ -167,13 +146,11 @@ class GroupDashboard extends StatelessWidget {
  */
 class _DashboardTile extends StatelessWidget {
   final String title;
-  final String description;
   final IconData icon;
   final VoidCallback? onTap;
   //Perché tutte le card della dashboard hanno la stessa struttura e cambiano soltanto icona, titolo, descrizione e operazione associata.
   const _DashboardTile({
     required this.title,
-    required this.description,
     required this.icon,
     this.onTap,
   });
@@ -203,7 +180,8 @@ class _DashboardTile extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Container(
                   padding: const EdgeInsets.all(10),
@@ -217,19 +195,12 @@ class _DashboardTile extends StatelessWidget {
 
                 Text(
                   title,
+                  textAlign: TextAlign.center,
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w600,
                   ),
                 ),
 
-                const SizedBox(height: 4),
-
-                Text(
-                  description,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: colors.onSurfaceVariant,
-                  ),
-                ),
 
                 if (!isAvailable) ...[
                   const SizedBox(height: 8),

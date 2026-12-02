@@ -10,10 +10,8 @@ import 'package:file_picker/file_picker.dart';
 // In futuro aggiungeremo anche la condivisione.
 enum _ResourceAction { delete }
 
-/*
- * Contenuto della tab Appunti.
- * Visualizza soltanto i file della materia selezionata.
- */
+// Contenuto della tab Appunti. Visualizza soltanto i file della materia selezionata.
+
 class SubjectNotesTab extends StatefulWidget {
   const SubjectNotesTab({super.key});
 
@@ -40,19 +38,7 @@ class _SubjectNotesTabState extends State<SubjectNotesTab> {
     return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
   }
 
-  // Ricava il formato da mostrare sotto il nome del file.
-  String _formatFileType(PersonalResource resource) {
-    final filename = resource.originalFilename;
-    final dotIndex = filename.lastIndexOf('.');
 
-    if (dotIndex <= 0 || dotIndex == filename.length - 1) {
-      return 'FILE';
-    }
-
-    final extension = filename.substring(dotIndex + 1).toUpperCase();
-
-    return extension.length <= 7 ? extension : 'FILE';
-  }
 
   // Sceglie l'aspetto dell'icona in base al tipo di file.
   Widget _fileIcon(PersonalResource resource) {
@@ -73,13 +59,13 @@ class _SubjectNotesTabState extends State<SubjectNotesTab> {
     }
 
     return Container(
-      width: 44,
-      height: 44,
+      width: 36,
+      height: 36,
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.10),
         borderRadius: BorderRadius.circular(12),
       ),
-      child: Icon(icon, color: color),
+      child: Icon(icon, color: color, size: 20),
     );
   }
 
@@ -370,10 +356,6 @@ class _SubjectNotesTabState extends State<SubjectNotesTab> {
         itemBuilder: (context, index) {
           final resource = resources[index];
 
-          final date = MaterialLocalizations.of(
-            context,
-          ).formatShortDate(resource.createdAt.toLocal());
-
           final isBusy =
               viewModel.isUploading ||
               viewModel.isDeleting ||
@@ -397,27 +379,32 @@ class _SubjectNotesTabState extends State<SubjectNotesTab> {
               ),
             ),
             child: ListTile(
+              dense: true,
+              minVerticalPadding: 4,
+              horizontalTitleGap: 10,
               contentPadding: const EdgeInsets.symmetric(
                 horizontal: 12,
-                vertical: 8,
+                vertical: 2,
               ),
 
               leading: _fileIcon(resource),
 
-              title: Text(
-                resource.originalFilename,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontWeight: FontWeight.w600),
+              title: Tooltip(
+                message: resource.originalFilename,
+                child: Text(
+                  resource.originalFilename,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               ),
 
-              subtitle: Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: Text(
-                  '${_formatFileType(resource)} · '
-                  '${_formatSize(resource.sizeBytes)} · $date',
-                  maxLines: 2,
-                ),
+              subtitle: Text(
+                _formatSize(resource.sizeBytes),
+                maxLines: 1,
+                style: Theme.of(context).textTheme.bodySmall,
               ),
 
               /*

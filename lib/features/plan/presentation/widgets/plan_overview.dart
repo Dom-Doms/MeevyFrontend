@@ -104,7 +104,7 @@ class _GroupPlanOverviewState extends State<GroupPlanOverview> {
       child: InkWell(
         onTap: _openPlan,
         child: Padding(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -151,35 +151,12 @@ class _GroupPlanOverviewState extends State<GroupPlanOverview> {
                 const Text('Caricamento del piano...'),
               ] else if (plan == null) ...[
                 Text(
-                  'Crea un piano per organizzare '
-                  'le attività insieme al gruppo.',
+                  'Nessun piano di studio',
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: colors.onPrimaryContainer,
                   ),
                 ),
               ] else ...[
-                Text(
-                  plan.title,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    color: colors.onPrimaryContainer,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-
-                const SizedBox(height: 10),
-
-                Text(
-                  '${_vm.completedCount} di ${_vm.items.length} '
-                  'attività completate',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: colors.onPrimaryContainer,
-                  ),
-                ),
-
-                const SizedBox(height: 12),
-
                 LinearProgressIndicator(
                   value: _vm.progress,
                   minHeight: 8,
@@ -188,15 +165,6 @@ class _GroupPlanOverviewState extends State<GroupPlanOverview> {
                     alpha: 0.12,
                   ),
                   color: colors.primary,
-                ),
-
-                const SizedBox(height: 8),
-
-                Text(
-                  '${(_vm.progress * 100).round()}% completato',
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    color: colors.onPrimaryContainer,
-                  ),
                 ),
               ],
             ],
@@ -245,7 +213,7 @@ class _GroupPlanOverviewState extends State<GroupPlanOverview> {
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Icon(
                 Icons.event_available_outlined,
@@ -266,14 +234,15 @@ class _GroupPlanOverviewState extends State<GroupPlanOverview> {
                       ),
                     ),
 
-                    const SizedBox(height: 6),
-
-                    Text(
-                      description,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodyMedium,
-                    ),
+                    if (description.isNotEmpty) ...[
+                      const SizedBox(height: 6),
+                      Text(
+                        description,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodyMedium,
+                      ),
+                    ],
 
                     if (date != null &&
                         item != null &&
