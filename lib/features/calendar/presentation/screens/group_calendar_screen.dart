@@ -85,18 +85,7 @@ class GroupCalendarScreen extends StatelessWidget {
         label: const Text('Nuova sessione'),
       ),
       appBar: AppBar(
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(pomodoroOnly ? 'Pomodoro di gruppo' : 'Calendario'),
-            Text(
-              group.name,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.bodySmall,
-            ),
-          ],
-        ),
+        title: Text(pomodoroOnly ? 'Pomodoro di gruppo' : 'Calendario'),
       ),
 
       body: RefreshIndicator(
@@ -105,39 +94,7 @@ class GroupCalendarScreen extends StatelessWidget {
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.all(16),
           children: [
-            Row(
-              children: [
-                Icon(
-                  Icons.calendar_month_outlined,
-                  color: colors.primary,
-                  size: 28,
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    pomodoroOnly
-                        ? 'Sessioni Pomodoro'
-                        : 'Calendario del gruppo',
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ],
-            ),
 
-            const SizedBox(height: 4),
-
-            Text(
-              pomodoroOnly
-                  ? 'Organizza le sessioni Pomodoro del gruppo.'
-                  : '',
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: colors.onSurfaceVariant,
-              ),
-            ),
-
-            const SizedBox(height: 20),
 
             CalendarMonthGrid(viewModel: vm),
 
