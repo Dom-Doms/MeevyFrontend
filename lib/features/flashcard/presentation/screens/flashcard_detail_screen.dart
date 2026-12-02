@@ -20,7 +20,6 @@ import '../widgets/flashcard_shares_section.dart';
  */
 class FlashcardDetailScreen extends StatelessWidget {
   final int flashcardId;
-  final String subjectName;
 
   final Future<void> Function(PersonalFlashcard) onEdit;
   final Future<void> Function(PersonalFlashcard) onDelete;
@@ -28,7 +27,6 @@ class FlashcardDetailScreen extends StatelessWidget {
   const FlashcardDetailScreen({
     super.key,
     required this.flashcardId,
-    required this.subjectName,
     required this.onEdit,
     required this.onDelete,
   });
@@ -106,8 +104,7 @@ class FlashcardDetailScreen extends StatelessWidget {
       );
     }
 
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
+    final colors = Theme.of(context).colorScheme;
 
     // Utilizziamo sempre la versione aggiornata
     // della flashcard presente nel ViewModel.
@@ -151,29 +148,6 @@ class FlashcardDetailScreen extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
           children: [
-            // Materia alla quale appartiene la flashcard.
-            Row(
-              children: [
-                Container(
-                  width: 42,
-                  height: 42,
-                  decoration: BoxDecoration(
-                    color: colors.primaryContainer,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Icon(
-                    Icons.menu_book_outlined,
-                    color: colors.onPrimaryContainer,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(subjectName, style: theme.textTheme.titleMedium),
-                ),
-              ],
-            ),
-
-            const SizedBox(height: 24),
 
             // Domanda della flashcard.
             _FlashcardSection(
@@ -244,12 +218,7 @@ class FlashcardDetailScreen extends StatelessWidget {
   }
 }
 
-/*
- * Componente grafico riutilizzabile per le sezioni
- * Domanda, Risposta e Condivisioni.
- *
- * Utilizza il tema Material già presente in Meevy.
- */
+// Componente grafico riutilizzabile per le sezioni Domanda, Risposta e Condivisioni.
 class _FlashcardSection extends StatelessWidget {
   final String title;
   final String content;

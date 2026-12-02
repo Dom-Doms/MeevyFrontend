@@ -140,7 +140,11 @@ class SubjectCard extends StatelessWidget {
                 )
               else
                 Text(
-                  'Nessuna attività',
+                  progress == null
+                      ? 'Progresso non disponibile'
+                      : progress!.total == 0
+                      ? 'Nessuna attività'
+                      : 'Progresso non disponibile',
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),

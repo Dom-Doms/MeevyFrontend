@@ -116,7 +116,6 @@ abstract final class SubjectRoutes {
 
                                 return FlashcardDetailScreen(
                                   flashcardId: cardId,
-                                  subjectName: subject.name,
                                   onEdit: (card) => FlashcardActions.showForm(
                                     context,
                                     vm,

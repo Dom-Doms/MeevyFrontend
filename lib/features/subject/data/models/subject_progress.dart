@@ -14,13 +14,11 @@ class SubjectProgress {
     required this.completed,
   });
 
-  factory SubjectProgress.fromJson(
-      Map<String, dynamic> json,
-      ) {
+  factory SubjectProgress.fromJson(Map<String, dynamic> json) {
     return SubjectProgress(
       subjectId: json['subjectId'] as int,
-      total: json['total'] as int,
-      completed: json['completed'] as int,
+      total: json['totalItems'] as int,
+      completed: json['completedItems'] as int,
     );
   }
 

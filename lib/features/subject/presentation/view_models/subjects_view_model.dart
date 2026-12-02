@@ -63,19 +63,14 @@ class SubjectsViewModel extends ChangeNotifier {
           for (final item in response)
             item.subjectId: item,
         };
-      } catch (_) {
-        // Se la nuova API non è ancora distribuita,
-        // le materie rimangono utilizzabili.
+      } catch (error) {
+        debugPrint('Errore caricamento progressi: $error');
       }
 
       if (_disposed) return;
 
       _subjects = result;
       _progressBySubject = progress;
-
-
-      if (_disposed) return;
-      _subjects = result;
     } on DioException catch (_) {
       if (_disposed) return;
       _errorMessage = 'Impossibile caricare le materie.';
