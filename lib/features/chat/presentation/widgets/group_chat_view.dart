@@ -256,8 +256,8 @@ class _MessageBubble extends StatelessWidget {
           maxWidth: MediaQuery.sizeOf(context).width * 0.78,
         ),
         child: Container(
-          margin: const EdgeInsets.symmetric(vertical: 3),
-          padding: const EdgeInsets.fromLTRB(12, 9, 8, 7),
+          margin: const EdgeInsets.symmetric(vertical: 2),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
           decoration: BoxDecoration(
             color: isMine
                 ? theme.colorScheme.primaryContainer
@@ -285,17 +285,22 @@ class _MessageBubble extends StatelessWidget {
                 const SizedBox(height: 3),
               ],
 
-              Text(
-                message.content,
-                style: theme.textTheme.bodyMedium?.copyWith(height: 1.25),
-              ),
-
-              const SizedBox(height: 3),
-
-              // Orario e menu compatti.
               Row(
                 mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
+                  // Testo del messaggio.
+                  Flexible(
+                    fit: FlexFit.loose,
+                    child: Text(
+                      message.content,
+                      style: theme.textTheme.bodyMedium?.copyWith(height: 1.25),
+                    ),
+                  ),
+
+                  const SizedBox(width: 8),
+
+                  // Orario accanto al messaggio.
                   Text(
                     time,
                     style: theme.textTheme.labelSmall?.copyWith(
@@ -304,15 +309,14 @@ class _MessageBubble extends StatelessWidget {
                     ),
                   ),
 
-                  if (onReport != null) ...[
-                    const SizedBox(width: 4),
+                  // Menu per segnalare i messaggi degli altri utenti.
+                  if (onReport != null)
                     PopupMenuButton<String>(
                       tooltip: 'Azioni messaggio',
                       padding: EdgeInsets.zero,
-                      // Evita il grande IconButton predefinito.
                       child: SizedBox(
-                        width: 30,
-                        height: 28,
+                        width: 32,
+                        height: 32,
                         child: Center(
                           child: Icon(
                             Icons.more_vert,
@@ -324,14 +328,7 @@ class _MessageBubble extends StatelessWidget {
                       itemBuilder: (context) => const [
                         PopupMenuItem<String>(
                           value: 'report',
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(Icons.flag_outlined, size: 20),
-                              SizedBox(width: 10),
-                              Text('Segnala messaggio'),
-                            ],
-                          ),
+                          child: Text('Segnala messaggio'),
                         ),
                       ],
                       onSelected: (value) {
@@ -340,7 +337,6 @@ class _MessageBubble extends StatelessWidget {
                         }
                       },
                     ),
-                  ],
                 ],
               ),
             ],

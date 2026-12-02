@@ -203,6 +203,7 @@ class ReportRepository {
     return switch (action) {
       ReportResolutionAction.none => 'NONE',
       ReportResolutionAction.removeMember => 'REMOVE_MEMBER',
+      ReportResolutionAction.banUser => 'BAN_USER',
     };
   }
 

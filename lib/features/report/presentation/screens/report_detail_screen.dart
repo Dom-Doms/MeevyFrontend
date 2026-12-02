@@ -91,16 +91,27 @@ class _ReportDetailScreenState extends State<ReportDetailScreen> {
    * Permette di risolvere senza sanzione oppure
    * con espulsione, quando applicabile.
    */
+
   Future<void> _resolve(ReportDetailViewModel vm, Report report) async {
+    // Nei gruppi è possibile espellere un membro.
     final canRemove =
         report.route != ReportRoute.admin &&
         report.groupId != null &&
         report.targetUserId != null &&
         report.targetUserId != widget.currentUserId;
 
+    // Nelle segnalazioni amministrative è possibile
+    // bannare l'utente responsabile o l'autore del messaggio.
+    final canBan =
+        report.route == ReportRoute.admin &&
+        (report.targetType == ReportTargetType.user ||
+            report.targetType == ReportTargetType.message) &&
+        report.targetUserId != null &&
+        report.targetUserId != widget.currentUserId;
+
     ReportResolutionAction? action;
 
-    if (canRemove) {
+    if (canRemove || canBan) {
       action = await showDialog<ReportResolutionAction>(
         context: context,
         builder: (dialogContext) => SimpleDialog(
@@ -111,27 +122,48 @@ class _ReportDetailScreenState extends State<ReportDetailScreen> {
                   Navigator.pop(dialogContext, ReportResolutionAction.none),
               child: const Text('Risolvi senza sanzione'),
             ),
-            SimpleDialogOption(
-              onPressed: () => Navigator.pop(
-                dialogContext,
-                ReportResolutionAction.removeMember,
+
+            if (canRemove)
+              SimpleDialogOption(
+                onPressed: () => Navigator.pop(
+                  dialogContext,
+                  ReportResolutionAction.removeMember,
+                ),
+                child: const Text('Risolvi ed espelli il membro'),
               ),
-              child: const Text('Risolvi ed espelli il membro'),
-            ),
+
+            if (canBan)
+              SimpleDialogOption(
+                onPressed: () => Navigator.pop(
+                  dialogContext,
+                  ReportResolutionAction.banUser,
+                ),
+                child: const Text('Risolvi e banna utente'),
+              ),
           ],
         ),
       );
     } else {
+      // Segnalazioni generali o contro un gruppo:
+      // nessuna sanzione applicabile.
       action = ReportResolutionAction.none;
     }
 
     if (!mounted || action == null) return;
 
-    final warning = action == ReportResolutionAction.removeMember
-        ? 'Attenzione: il membro verrà espulso '
-              'dal gruppo se il backend autorizza '
-              'questa operazione.'
-        : null;
+    String? warning;
+
+    if (action == ReportResolutionAction.removeMember) {
+      warning =
+          'Attenzione: il membro verrà espulso '
+          'dal gruppo se il backend autorizza '
+          'questa operazione.';
+    } else if (action == ReportResolutionAction.banUser) {
+      warning =
+          'Attenzione: l\'account verrà bannato '
+          'dall\'intera piattaforma Meevy. '
+          'L\'utente non potrà più accedere.';
+    }
 
     final note = await _askNote('Risolvi segnalazione', warning: warning);
 
