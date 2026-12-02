@@ -127,6 +127,29 @@ class _AdminScreenState extends State<AdminScreen> {
 
               const SizedBox(height: 30),
 
+              // Accesso alla coda delle segnalazioni amministrative.
+              Text(
+                'Segnalazioni',
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+
+              const SizedBox(height: 12),
+
+              Card(
+                elevation: 0,
+                child: ListTile(
+                  leading: const Icon(Icons.flag_outlined),
+                  title: const Text('Segnalazioni amministrative'),
+                  subtitle: const Text(
+                    'Consulta e gestisci le segnalazioni della piattaforma',
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => context.push(AppRoutes.adminReports),
+                ),
+              ),
+
+              const SizedBox(height: 30),
+
               Text(
                 'Gestione utenti',
                 style: Theme.of(context).textTheme.titleLarge,

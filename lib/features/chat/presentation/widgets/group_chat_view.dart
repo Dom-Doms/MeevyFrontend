@@ -253,48 +253,74 @@ class _MessageBubble extends StatelessWidget {
       alignment: isMine ? Alignment.centerRight : Alignment.centerLeft,
       child: ConstrainedBox(
         constraints: BoxConstraints(
-          maxWidth: MediaQuery.sizeOf(context).width * 0.80,
+          maxWidth: MediaQuery.sizeOf(context).width * 0.78,
         ),
         child: Container(
-          margin: const EdgeInsets.symmetric(vertical: 4),
-          padding: const EdgeInsets.all(12),
+          margin: const EdgeInsets.symmetric(vertical: 3),
+          padding: const EdgeInsets.fromLTRB(12, 9, 8, 7),
           decoration: BoxDecoration(
             color: isMine
                 ? theme.colorScheme.primaryContainer
                 : theme.colorScheme.surfaceContainerHighest,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.only(
+              topLeft: const Radius.circular(16),
+              topRight: const Radius.circular(16),
+              bottomLeft: Radius.circular(isMine ? 16 : 5),
+              bottomRight: Radius.circular(isMine ? 5 : 16),
+            ),
           ),
           child: Column(
+            mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // Nome visibile soltanto nei messaggi ricevuti.
               if (!isMine) ...[
                 Text(
                   senderName,
                   style: theme.textTheme.labelMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w600,
                     color: theme.colorScheme.primary,
                   ),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: 3),
               ],
 
-              Text(message.content),
+              Text(
+                message.content,
+                style: theme.textTheme.bodyMedium?.copyWith(height: 1.25),
+              ),
 
-              const SizedBox(height: 4),
+              const SizedBox(height: 3),
 
+              // Orario e menu compatti.
               Row(
-                mainAxisAlignment: MainAxisAlignment.end,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(time, style: theme.textTheme.labelSmall),
+                  Text(
+                    time,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      fontSize: 10,
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
 
-                  // Menu disponibile solo sui messaggi altrui.
-                  if (onReport != null)
+                  if (onReport != null) ...[
+                    const SizedBox(width: 4),
                     PopupMenuButton<String>(
                       tooltip: 'Azioni messaggio',
-                      icon: const Icon(Icons.more_vert),
-                      iconSize: 18,
                       padding: EdgeInsets.zero,
+                      // Evita il grande IconButton predefinito.
+                      child: SizedBox(
+                        width: 30,
+                        height: 28,
+                        child: Center(
+                          child: Icon(
+                            Icons.more_vert,
+                            size: 17,
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
                       itemBuilder: (context) => const [
                         PopupMenuItem<String>(
                           value: 'report',
@@ -314,6 +340,7 @@ class _MessageBubble extends StatelessWidget {
                         }
                       },
                     ),
+                  ],
                 ],
               ),
             ],

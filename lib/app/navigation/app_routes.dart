@@ -15,6 +15,11 @@ abstract final class AppRoutes {
   static const pomodoro = '/pomodoro';
   static const profile = '/profile';
   static const admin = '$profile/admin';
+  // Coda delle segnalazioni della piattaforma.
+  static const adminReports = '$admin/reports';
+
+  // Dettaglio di una segnalazione amministrativa.
+  static String adminReport(int reportId) => '$adminReports/$reportId';
   // Segnalazioni personali.
   static const myReports = '$profile/reports';
   static const newReport = '$myReports/new';
