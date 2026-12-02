@@ -492,12 +492,6 @@ class _SessionFormState extends State<SessionForm> {
                         color: colors.onPrimaryContainer,
                       ),
                     ),
-                    Text(
-                      '$_cycleCount cicli · '
-                      '$_studyMinutes min studio · '
-                      '$_breakMinutes min pausa',
-                      style: theme.textTheme.bodySmall,
-                    ),
                   ],
                 ),
               ),

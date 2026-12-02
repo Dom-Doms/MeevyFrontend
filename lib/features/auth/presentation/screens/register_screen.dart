@@ -205,21 +205,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           ),
                         ),
 
-                        const SizedBox(height: 12),
-
-                        const Text(
-                          'Crea il tuo account e inizia il tuo '
-                              'percorso verso una versione più '
-                              'produttiva di te.',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 15,
-                            height: 1.45,
-                            color: Color(0xFF85888A),
-                          ),
-                        ),
-
-                        const SizedBox(height: 34),
+                        const SizedBox(height: 24),
 
                         // Nome e cognome sono facoltativi nel backend.
                         _buildField(

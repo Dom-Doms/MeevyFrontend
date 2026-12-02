@@ -8,6 +8,11 @@ import '../widgets/pomodoro_timer_ring.dart';
 
 import '../../../../app/widgets/meevy_page_header.dart';
 
+import 'package:dio/dio.dart';
+
+import '../../../subject/data/models/subject.dart';
+import '../../../subject/data/repositories/subjects_repository.dart';
+
 /*
  * Schermata del Pomodoro personale autenticato.
  *
@@ -241,11 +246,9 @@ class PomodoroScreen extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 4),
-                      Text(
-                        session.subjectId == null
-                            ? 'Nessuna materia'
-                            : 'Materia #${session.subjectId}',
-                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      _SubjectName(
+                        key: ValueKey(session.subjectId),
+                        id: session.subjectId,
                       ),
                     ],
                   ),
@@ -380,5 +383,46 @@ class PomodoroScreen extends StatelessWidget {
     }
 
     return '$mm:$ss';
+  }
+}
+
+
+class _SubjectName extends StatefulWidget {
+  final int? id;
+
+  const _SubjectName({super.key, required this.id});
+
+  @override
+  State<_SubjectName> createState() => _SubjectNameState();
+}
+
+class _SubjectNameState extends State<_SubjectName> {
+  late final Future<Subject>? _future;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _future = widget.id == null
+        ? null
+        : SubjectsRepository(context.read<Dio>())
+        .getById(widget.id!);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<Subject>(
+      future: _future,
+      builder: (context, snapshot) {
+        return Text(
+          widget.id == null
+              ? 'Nessuna materia'
+              : snapshot.connectionState == ConnectionState.waiting
+              ? 'Caricamento...'
+              : snapshot.data?.name ?? 'Materia non disponibile',
+          style: const TextStyle(fontWeight: FontWeight.w600),
+        );
+      },
+    );
   }
 }

@@ -32,12 +32,9 @@ class GroupInvitationDialog extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Condividi questo codice con la persona '
-              'che vuoi invitare nel gruppo.',
-            ),
 
-            const SizedBox(height: 20),
+
+            const SizedBox(height: 4),
 
             Container(
               width: double.infinity,

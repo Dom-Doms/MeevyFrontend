@@ -247,12 +247,8 @@ class _GuestPomodoroTimerState extends State<GuestPomodoroTimer>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          'Concentrati sui tuoi obiettivi di studio.',
-          style: Theme.of(context).textTheme.bodyLarge,
-        ),
 
-        const SizedBox(height: 24),
+        const SizedBox(height: 5),
 
         Center(
           child: PomodoroTimerRing(
@@ -335,17 +331,6 @@ class _GuestPomodoroTimerState extends State<GuestPomodoroTimer>
               ),
             ),
           ],
-        ),
-
-        const SizedBox(height: 20),
-
-        Text(
-          'Modalità ospite: il timer funziona senza account. '
-          'Le sessioni non vengono salvate.',
-          textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
         ),
       ],
     );

@@ -27,6 +27,7 @@ flutter:
 
   assets:
     - assets/branding/meevy_icon.png
+    - assets/branding/login_hero.png
 
 
 flutter_launcher_icons:

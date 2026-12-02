@@ -118,36 +118,6 @@ class GroupPomodoroListScreen extends StatelessWidget {
           children: [
             Row(
               children: [
-                Icon(
-                  Icons.timer_outlined,
-                  color: colors.primary,
-                  size: 30,
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    'Sessioni Pomodoro',
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-
-            const SizedBox(height: 8),
-
-            Text(
-              group.name,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: colors.onSurfaceVariant,
-              ),
-            ),
-
-            const SizedBox(height: 20),
-
-            Row(
-              children: [
                 const Icon(Icons.today_outlined, size: 20),
                 const SizedBox(width: 8),
                 Expanded(

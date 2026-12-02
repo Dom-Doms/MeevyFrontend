@@ -89,5 +89,13 @@ class SubjectsRepository {
     }).toList();
   }
 
+  Future<Subject> getById(int id) async {
+    final response = await _dio.get<Map<String, dynamic>>(
+      '/subject/$id',
+    );
+
+    return _parseSubject(response.data);
+  }
+
 
 }
