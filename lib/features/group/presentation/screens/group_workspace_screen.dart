@@ -163,9 +163,6 @@ class GroupWorkspaceScreen extends StatelessWidget {
   Widget _buildTitle(BuildContext context) {
     switch (page) {
       case GroupWorkspacePage.chat:
-        final memberLabel = group.memberCount == 1
-            ? '1 membro'
-            : '${group.memberCount} membri';
 
         return InkWell(
           onTap: () {
