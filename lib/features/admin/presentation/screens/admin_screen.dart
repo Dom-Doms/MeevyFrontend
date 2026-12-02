@@ -140,9 +140,6 @@ class _AdminScreenState extends State<AdminScreen> {
                 child: ListTile(
                   leading: const Icon(Icons.flag_outlined),
                   title: const Text('Segnalazioni amministrative'),
-                  subtitle: const Text(
-                    'Consulta e gestisci le segnalazioni della piattaforma',
-                  ),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => context.push(AppRoutes.adminReports),
                 ),

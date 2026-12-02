@@ -3,9 +3,9 @@ import 'package:flutter/material.dart';
 import '../../../plan/data/models/plan_item.dart';
 import '../../data/models/calendar_event.dart';
 
-/*
- * Card di una sessione del calendario.
- */
+
+ //Card di una sessione del calendario.
+
 class CalendarEventTile extends StatelessWidget {
   final CalendarEvent event;
   final VoidCallback? onTap;
@@ -93,11 +93,8 @@ class CalendarPlanTile extends StatelessWidget {
   }
 }
 
-/*
- * Aspetto condiviso delle card.
- *
- * Utilizza la tipografia e i colori del tema Meevy.
- */
+//Aspetto condiviso delle card. Utilizza la tipografia e i colori del tema Meevy.
+
 class _EntryCard extends StatelessWidget {
   final IconData icon;
   final Color color;

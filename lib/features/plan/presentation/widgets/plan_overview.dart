@@ -226,7 +226,7 @@ class _GroupPlanOverviewState extends State<GroupPlanOverview> {
     } else if (_vm.plan == null) {
       description = 'Crea un piano per aggiungere le scadenze.';
     } else if (item == null || date == null) {
-      description = 'Nessuna scadenza da completare.';
+      description = '';
     } else {
       description = item.text;
     }
