@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-
+import '../../data/models/group_role.dart';
 import '../../data/models/study_group.dart';
 import '../../../plan/presentation/widgets/plan_overview.dart';
 
@@ -11,6 +11,7 @@ class GroupDashboard extends StatelessWidget {
   final StudyGroup group;
   final VoidCallback onOpenMembers;
   final VoidCallback onOpenSettings;
+  final VoidCallback onOpenReports;
   final Future<void> Function() onOpenPlan;
   final VoidCallback onOpenCalendar;
   final VoidCallback onOpenPomodoro;
@@ -26,6 +27,7 @@ class GroupDashboard extends StatelessWidget {
     required this.onOpenCalendar,
     required this.onOpenPomodoro,
     required this.onOpenFlashcards,
+    required this.onOpenReports,
     required this.onOpenResources,
   });
 
@@ -137,6 +139,17 @@ class GroupDashboard extends StatelessWidget {
                     onTap: onOpenSettings,
                   ),
                 ),
+                // Solo proprietari e moderatori vedono le segnalazioni.
+                if (group.myRole != GroupRole.member)
+                  SizedBox(
+                    width: itemWidth,
+                    child: _DashboardTile(
+                      title: 'Segnalazioni',
+                      description: 'Gestisci le segnalazioni del gruppo',
+                      icon: Icons.flag_outlined,
+                      onTap: onOpenReports,
+                    ),
+                  ),
               ],
             );
           },

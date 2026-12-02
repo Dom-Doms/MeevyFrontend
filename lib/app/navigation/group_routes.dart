@@ -13,7 +13,11 @@ import '../../features/group/presentation/screens/group_workspace_screen.dart';
 import '../../features/group/presentation/view_models/groups_view_model.dart';
 import '../../features/group/presentation/widgets/group_actions.dart';
 import '../../features/pomodoro/presentation/screens/group_pomodoro_list_screen.dart';
-
+// Segnalazioni dei messaggi del gruppo.
+import '../../features/report/data/models/report_types.dart';
+import '../../features/report/data/repositories/report_repository.dart';
+import '../../features/report/presentation/view_models/report_form_view_model.dart';
+import '../../features/report/presentation/screens/report_form_screen.dart';
 //PLAN
 import '../../features/plan/data/repositories/plan_repository.dart';
 import '../../features/plan/presentation/view_models/plan_view_model.dart';
@@ -34,6 +38,12 @@ import '../../features/calendar/presentation/view_models/participants_view_model
 
 import '../../features/pomodoro/data/service/pomodoro_socket_service.dart';
 
+import '../../features/group/data/models/group_role.dart';
+import '../../features/profile/presentation/view_models/profile_view_model.dart';
+import '../../features/report/presentation/view_models/reports_view_model.dart';
+import '../../features/report/presentation/view_models/report_detail_view_model.dart';
+import '../../features/report/presentation/screens/reports_screen.dart';
+import '../../features/report/presentation/screens/report_detail_screen.dart';
 // Flashcard condivise.
 import '../../features/flashcard/data/repositories/group_flashcards_repository.dart';
 import '../../features/flashcard/presentation/view_models/group_flashcards_view_model.dart';
@@ -72,6 +82,104 @@ abstract final class GroupRoutes {
                   builder: (context, state) =>
                       _GroupPage(state: state, page: GroupWorkspacePage.chat),
                   routes: [
+                    // Segnalazione di un messaggio della chat.
+                    GoRoute(
+                      path: 'report/message/:messageId',
+                      builder: (context, state) {
+                        final groupId = int.tryParse(
+                          state.pathParameters['groupId'] ?? '',
+                        );
+
+                        final messageId = int.tryParse(
+                          state.pathParameters['messageId'] ?? '',
+                        );
+
+                        if (groupId == null ||
+                            groupId <= 0 ||
+                            messageId == null ||
+                            messageId <= 0) {
+                          return const _GroupMessage(
+                            message: 'Messaggio non valido.',
+                          );
+                        }
+
+                        return ChangeNotifierProvider(
+                          create: (context) => ReportFormViewModel(
+                            ReportRepository(context.read<Dio>()),
+                            targetType: ReportTargetType.message,
+                            groupId: groupId,
+                            targetId: messageId,
+                          ),
+                          child: const ReportFormScreen(
+                            targetLabel: 'Messaggio della chat',
+                          ),
+                        );
+                      },
+                    ),
+
+                    // Segnalazione di un membro del gruppo.
+                    GoRoute(
+                      path: 'report/user/:userId',
+                      builder: (context, state) {
+                        final groupId = int.tryParse(
+                          state.pathParameters['groupId'] ?? '',
+                        );
+
+                        final userId = int.tryParse(
+                          state.pathParameters['userId'] ?? '',
+                        );
+
+                        if (groupId == null ||
+                            groupId <= 0 ||
+                            userId == null ||
+                            userId <= 0) {
+                          return const _GroupMessage(
+                            message: 'Utente non valido.',
+                          );
+                        }
+
+                        return ChangeNotifierProvider(
+                          create: (context) => ReportFormViewModel(
+                            ReportRepository(context.read<Dio>()),
+                            targetType: ReportTargetType.user,
+                            groupId: groupId,
+                            targetId: userId,
+                          ),
+                          child: const ReportFormScreen(
+                            targetLabel: 'Membro del gruppo',
+                          ),
+                        );
+                      },
+                    ),
+
+                    // Segnalazione di un gruppo.
+                    GoRoute(
+                      path: 'report/group',
+                      builder: (context, state) {
+                        final groupId = int.tryParse(
+                          state.pathParameters['groupId'] ?? '',
+                        );
+
+                        if (groupId == null || groupId <= 0) {
+                          return const _GroupMessage(
+                            message: 'Gruppo non valido.',
+                          );
+                        }
+
+                        return ChangeNotifierProvider(
+                          create: (context) => ReportFormViewModel(
+                            ReportRepository(context.read<Dio>()),
+                            targetType: ReportTargetType.group,
+                            groupId: groupId,
+                            targetId: groupId,
+                          ),
+                          child: const ReportFormScreen(
+                            targetLabel: 'Gruppo di studio',
+                          ),
+                        );
+                      },
+                    ),
+
                     GoRoute(
                       path: 'dashboard',
                       builder: (context, state) => _GroupPage(
@@ -281,6 +389,177 @@ abstract final class GroupRoutes {
                             page: GroupWorkspacePage.settings,
                           ),
                         ),
+
+                        // Coda di moderazione del gruppo.
+                        GoRoute(
+                          path: 'reports',
+                          builder: (context, state) {
+                            final groupId = int.tryParse(
+                              state.pathParameters['groupId'] ?? '',
+                            );
+
+                            if (groupId == null || groupId <= 0) {
+                              return const _GroupMessage(
+                                message: 'Gruppo non valido.',
+                              );
+                            }
+
+                            final groups = context.watch<GroupsViewModel>();
+                            final group = groups.findById(groupId);
+
+                            if (group == null) {
+                              if (groups.isLoading) {
+                                return const Scaffold(
+                                  body: Center(
+                                    child: CircularProgressIndicator(),
+                                  ),
+                                );
+                              }
+
+                              return const _GroupMessage(
+                                message: 'Gruppo non disponibile.',
+                              );
+                            }
+
+                            // La coda è riservata a Owner e Moderator.
+                            if (group.myRole == GroupRole.member) {
+                              return const _GroupMessage(
+                                message:
+                                    'Non hai i permessi per moderare '
+                                    'le segnalazioni.',
+                              );
+                            }
+
+                            return ChangeNotifierProvider(
+                              create: (context) => ReportsViewModel(
+                                ReportRepository(context.read<Dio>()),
+                                scope: ReportListScope.group,
+                                groupId: groupId,
+                              )..load(),
+                              child: ReportsScreen(
+                                onOpenReport: (report) {
+                                  context.push(
+                                    AppRoutes.groupReport(groupId, report.id),
+                                  );
+                                },
+                              ),
+                            );
+                          },
+                          routes: [
+                            // Dettaglio e operazioni di moderazione.
+                            GoRoute(
+                              path: ':reportId',
+                              builder: (context, state) {
+                                final groupId = int.tryParse(
+                                  state.pathParameters['groupId'] ?? '',
+                                );
+
+                                final reportId = int.tryParse(
+                                  state.pathParameters['reportId'] ?? '',
+                                );
+
+                                if (groupId == null ||
+                                    groupId <= 0 ||
+                                    reportId == null ||
+                                    reportId <= 0) {
+                                  return const _GroupMessage(
+                                    message: 'Segnalazione non valida.',
+                                  );
+                                }
+
+                                final groups = context.watch<GroupsViewModel>();
+                                final group = groups.findById(groupId);
+
+                                if (group == null) {
+                                  if (groups.isLoading) {
+                                    return const Scaffold(
+                                      body: Center(
+                                        child: CircularProgressIndicator(),
+                                      ),
+                                    );
+                                  }
+
+                                  return const _GroupMessage(
+                                    message: 'Gruppo non disponibile.',
+                                  );
+                                }
+
+                                if (group.myRole == GroupRole.member) {
+                                  return const _GroupMessage(
+                                    message:
+                                        'Non hai i permessi '
+                                        'per questa operazione.',
+                                  );
+                                }
+
+                                /*
+                                 * Recupera l'utente autenticato
+                                 * prima di abilitare la moderazione.
+                                 */
+                                return ChangeNotifierProvider(
+                                  create: (context) => ProfileViewModel(
+                                    ProfileRepository(context.read<Dio>()),
+                                  )..loadProfile(),
+                                  child: Consumer<ProfileViewModel>(
+                                    builder: (context, profileVm, _) {
+                                      final profile = profileVm.profile;
+
+                                      if (profile == null) {
+                                        return Scaffold(
+                                          appBar: AppBar(
+                                            title: const Text(
+                                              'Dettaglio segnalazione',
+                                            ),
+                                          ),
+                                          body: Center(
+                                            child: profileVm.isLoading
+                                                ? const CircularProgressIndicator()
+                                                : Column(
+                                                    mainAxisSize:
+                                                        MainAxisSize.min,
+                                                    children: [
+                                                      Text(
+                                                        profileVm
+                                                                .errorMessage ??
+                                                            'Impossibile identificare '
+                                                                'il moderatore.',
+                                                      ),
+                                                      const SizedBox(
+                                                        height: 12,
+                                                      ),
+                                                      FilledButton(
+                                                        onPressed: profileVm
+                                                            .loadProfile,
+                                                        child: const Text(
+                                                          'Riprova',
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  ),
+                                          ),
+                                        );
+                                      }
+
+                                      return ChangeNotifierProvider(
+                                        create: (context) =>
+                                            ReportDetailViewModel(
+                                              ReportRepository(
+                                                context.read<Dio>(),
+                                              ),
+                                              reportId: reportId,
+                                              moderation: true,
+                                            )..load(),
+                                        child: ReportDetailScreen(
+                                          currentUserId: profile.id,
+                                        ),
+                                      );
+                                    },
+                                  ),
+                                );
+                              },
+                            ),
+                          ],
+                        ),
                       ],
                     ),
                   ],
@@ -355,6 +634,8 @@ class _GroupPage extends StatelessWidget {
       onOpenFlashcards: () {
         context.push<void>(AppRoutes.groupFlashcards(group.id));
       },
+      onOpenReports: () {
+        context.push<void>(AppRoutes.groupReports(group.id));
       onOpenResources: () {
         context.push<void>(AppRoutes.groupResources(group.id));
       },

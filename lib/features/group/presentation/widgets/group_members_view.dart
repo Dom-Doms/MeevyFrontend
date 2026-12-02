@@ -3,12 +3,13 @@ import 'package:provider/provider.dart';
 
 import '../../data/models/group_role.dart';
 import '../view_models/group_members_view_model.dart';
-
+import 'package:go_router/go_router.dart';
+import '../../../../app/navigation/app_routes.dart';
 import '../../data/models/group_member.dart';
 import 'group_invitation_dialog.dart';
 
 // Operazioni selezionabili dal menu di un partecipante.
-enum _MemberAction { promote, demote, remove, transfer }
+enum _MemberAction { promote, demote, remove, transfer, report }
 
 /*
  * Mostra i partecipanti del gruppo
@@ -193,6 +194,23 @@ class GroupMembersView extends StatelessWidget {
       );
     }
 
+    // La segnalazione è disponibile per tutti i ruoli,
+    // purché non si stia segnalando sé stessi.
+    if (viewModel.canReport(member)) {
+      items.add(
+        const PopupMenuItem(
+          value: _MemberAction.report,
+          child: Row(
+            children: [
+              Icon(Icons.flag_outlined, size: 20),
+              SizedBox(width: 10),
+              Text('Segnala utente'),
+            ],
+          ),
+        ),
+      );
+    }
+
     // Nessun menu se l'utente non ha operazioni disponibili.
     if (items.isEmpty) return null;
 
@@ -216,6 +234,12 @@ class GroupMembersView extends StatelessWidget {
     final String successMessage;
 
     switch (action) {
+      case _MemberAction.report:
+        if (viewModel.canReport(member)) {
+          context.push(AppRoutes.reportUser(viewModel.groupId, member.userId));
+        }
+        return;
+
       case _MemberAction.promote:
         title = 'Nomina moderatore';
         message = 'Vuoi nominare ${member.fullName} moderatore?';
@@ -273,6 +297,9 @@ class GroupMembersView extends StatelessWidget {
     final bool success;
 
     switch (action) {
+      case _MemberAction.report:
+        return;
+
       case _MemberAction.promote:
         success = await viewModel.changeRole(member, GroupRole.moderator);
         break;
