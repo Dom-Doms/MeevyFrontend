@@ -1,4 +1,3 @@
-
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -30,36 +29,25 @@ void main() {
 
   final authApiService = AuthApiService(authDio);
 
-  final tokenStorage = TokenStorage(
-    const FlutterSecureStorage(),
-  );
+  final tokenStorage = TokenStorage(const FlutterSecureStorage());
 
   // Una sola istanza condivisa gestisce tutti i token.
-  final authRepository = AuthRepository(
-    authApiService,
-    tokenStorage,
-  );
+  final authRepository = AuthRepository(authApiService, tokenStorage);
 
-  final sessionViewModel = SessionViewModel(
-    authRepository,
-  );
+  final sessionViewModel = SessionViewModel(authRepository);
 
   // Aggiunge autenticazione e refresh alle API protette.
   protectedDio.interceptors.add(
-    AuthTokenInterceptor(
-      protectedDio,
-      authRepository,
-    ),
+    AuthTokenInterceptor(protectedDio, authRepository),
   );
 
   runApp(
     MultiProvider(
       providers: [
         Provider<Dio>.value(value: protectedDio),
-        Provider<AuthRepository>.value(value: authRepository),
-        ChangeNotifierProvider<SessionViewModel>.value(
-          value: sessionViewModel,
-        ),
+        ChangeNotifierProvider<AuthRepository>.value(value: authRepository),
+        ChangeNotifierProvider<AuthRepository>.value(value: authRepository),
+        ChangeNotifierProvider<SessionViewModel>.value(value: sessionViewModel),
       ],
       child: const MeevyApp(),
     ),
