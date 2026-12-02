@@ -68,14 +68,6 @@ class FlashcardEditorsSheet extends StatelessWidget {
                 Text('Gestisci Editor', style: theme.textTheme.titleLarge),
                 const SizedBox(height: 8),
                 Text(groupName, style: theme.textTheme.titleMedium),
-                const SizedBox(height: 8),
-                Text(
-                  'Scegli quali membri possono '
-                  'modificare questa flashcard.',
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: colors.onSurfaceVariant,
-                  ),
-                ),
               ],
             ),
           ),

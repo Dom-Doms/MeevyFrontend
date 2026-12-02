@@ -249,9 +249,6 @@ class ProfileScreen extends StatelessWidget {
                 ListTile(
                   leading: const Icon(Icons.report_outlined),
                   title: const Text('Le mie segnalazioni'),
-                  subtitle: const Text(
-                    'Consulta lo stato delle segnalazioni inviate',
-                  ),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => context.push(AppRoutes.myReports),
                 ),
@@ -261,7 +258,6 @@ class ProfileScreen extends StatelessWidget {
                 ListTile(
                   leading: const Icon(Icons.flag_outlined),
                   title: const Text('Segnala un problema'),
-                  subtitle: const Text('Invia una segnalazione generale'),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => context.push(AppRoutes.newReport),
                 ),
