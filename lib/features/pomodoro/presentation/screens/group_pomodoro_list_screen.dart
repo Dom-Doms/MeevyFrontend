@@ -228,13 +228,6 @@ class GroupPomodoroListScreen extends StatelessWidget {
                           textAlign: TextAlign.center,
                         ),
                         const SizedBox(height: 8),
-                        Text(
-                          'Puoi crearne una usando '
-                              'il pulsante Nuovo Pomodoro.',
-                          textAlign: TextAlign.center,
-                          style:
-                          theme.textTheme.bodySmall,
-                        ),
                       ],
                     ),
                   ),

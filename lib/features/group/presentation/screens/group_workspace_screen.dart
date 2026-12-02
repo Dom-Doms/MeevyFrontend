@@ -175,10 +175,6 @@ class GroupWorkspaceScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(group.name, overflow: TextOverflow.ellipsis),
-              Text(
-                '$memberLabel · Informazioni gruppo',
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
             ],
           ),
         );

@@ -10,6 +10,13 @@ import '../widgets/calendar_entry_tile.dart';
 import '../widgets/calendar_month_grid.dart';
 import '../widgets/session_form.dart';
 
+import 'package:dio/dio.dart';
+
+import '../../../profile/data/repositories/profile_repository.dart';
+import '../../data/repositories/participants_repository.dart';
+import '../view_models/participants_view_model.dart';
+import '../widgets/presence_sheet.dart';
+
 /*
  * Calendario del gruppo.
  *
@@ -124,7 +131,7 @@ class GroupCalendarScreen extends StatelessWidget {
             Text(
               pomodoroOnly
                   ? 'Organizza le sessioni Pomodoro del gruppo.'
-                  : 'Sessioni e scadenze del tuo gruppo.',
+                  : '',
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: colors.onSurfaceVariant,
               ),
@@ -301,111 +308,33 @@ class GroupCalendarScreen extends StatelessWidget {
   }
 
   /*
-   * Mostra le informazioni già presenti nell'evento.
-   *
-   * La gestione di iscrizioni e partecipanti verrà
-   * aggiunta nella schermata dettaglio sessione.
-   */
+ * Apre il dettaglio di una sessione in presenza.
+ *
+ * Crea il ViewModel dei partecipanti soltanto
+ * quando viene aperta la sessione selezionata.
+ */
   void _showEventInfo(BuildContext context, CalendarEvent event) {
-    final theme = Theme.of(context);
-
-    final isPresence = event.type == CalendarEventType.inPresence;
-
-    final start = event.scheduledStartAt?.toLocal();
-    final end = event.scheduledEndAt?.toLocal();
+    final dio = context.read<Dio>();
 
     showModalBottomSheet<void>(
       context: context,
+      useSafeArea: true,
       showDragHandle: true,
       isScrollControlled: true,
       constraints: BoxConstraints(
-        maxHeight: MediaQuery.sizeOf(context).height * 0.8,
+        maxHeight: MediaQuery.sizeOf(context).height * 0.85,
       ),
-      builder: (sheetContext) {
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    isPresence ? 'In presenza' : 'Pomodoro',
-                    style: theme.textTheme.labelLarge?.copyWith(
-                      color: theme.colorScheme.primary,
-                    ),
-                  ),
-
-                  const SizedBox(height: 8),
-
-                  Text(
-                    event.title,
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-
-                  if (event.description != null &&
-                      event.description!.trim().isNotEmpty) ...[
-                    const SizedBox(height: 12),
-                    Text(event.description!),
-                  ],
-
-                  if (start != null) ...[
-                    const SizedBox(height: 16),
-                    Row(
-                      children: [
-                        const Icon(Icons.schedule_outlined),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Text(
-                            end == null
-                                ? _formatDateTime(start)
-                                : '${_formatDateTime(start)}'
-                                      ' – ${_formatDateTime(end)}',
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-
-                  if (event.location != null &&
-                      event.location!.trim().isNotEmpty) ...[
-                    const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        const Icon(Icons.place_outlined),
-                        const SizedBox(width: 10),
-                        Expanded(child: Text(event.location!)),
-                      ],
-                    ),
-                  ],
-
-                  const SizedBox(height: 20),
-
-                  SizedBox(
-                    width: double.infinity,
-                    child: OutlinedButton(
-                      onPressed: () => Navigator.of(sheetContext).pop(),
-                      child: const Text('Chiudi'),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
+      builder: (_) {
+        return ChangeNotifierProvider(
+          create: (_) => ParticipantsViewModel(
+            ParticipantsRepository(dio),
+            ProfileRepository(dio),
+            groupId: event.groupId,
+            eventId: event.id,
+          )..initialize(),
+          child: PresenceSheet(event: event),
         );
       },
     );
-  }
-
-  String _formatDateTime(DateTime date) {
-    final day = date.day.toString().padLeft(2, '0');
-    final month = date.month.toString().padLeft(2, '0');
-    final hours = date.hour.toString().padLeft(2, '0');
-    final minutes = date.minute.toString().padLeft(2, '0');
-
-    return '$day/$month/${date.year} $hours:$minutes';
   }
 }

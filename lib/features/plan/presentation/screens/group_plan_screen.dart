@@ -241,10 +241,9 @@ class GroupPlanScreen extends StatelessWidget {
       return _buildMessage(
         context,
         icon: Icons.assignment_outlined,
-        title: 'Organizziamo lo studio',
+        title: 'Piano',
         message:
-            'Crea un piano condiviso e aggiungi '
-            'le attività da completare insieme.',
+            'Crea un piano condiviso',
         buttonLabel: 'Crea piano',
         onPressed: vm.isSaving ? null : () => _createPlan(context, vm),
       );
@@ -389,12 +388,6 @@ class GroupPlanScreen extends StatelessWidget {
                   ),
                 ),
               ),
-              Text(
-                '${vm.pendingCount} da fare',
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: colors.onSurfaceVariant,
-                ),
-              ),
             ],
           ),
 
@@ -406,8 +399,7 @@ class GroupPlanScreen extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.all(24),
                 child: Text(
-                  'Non ci sono ancora attività. '
-                  'Aggiungi la prima per iniziare.',
+                  'Non ci sono ancora attività. ',
                   textAlign: TextAlign.center,
                   style: theme.textTheme.bodyMedium,
                 ),

@@ -60,17 +60,9 @@ class GroupFlashcardsScreen extends StatelessWidget {
               ],
             ),
 
-            const SizedBox(height: 8),
 
-            Text(
-              'Ripassa e consulta le flashcard '
-              'condivise dai membri del gruppo.',
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: colors.onSurfaceVariant,
-              ),
-            ),
 
-            const SizedBox(height: 24),
+            const SizedBox(height: 20),
 
             // Avvia il ripasso soltanto se esistono flashcard.
             if (vm.cards.isNotEmpty &&

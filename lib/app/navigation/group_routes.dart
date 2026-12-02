@@ -636,6 +636,7 @@ class _GroupPage extends StatelessWidget {
       },
       onOpenReports: () {
         context.push<void>(AppRoutes.groupReports(group.id));
+      },
       onOpenResources: () {
         context.push<void>(AppRoutes.groupResources(group.id));
       },
