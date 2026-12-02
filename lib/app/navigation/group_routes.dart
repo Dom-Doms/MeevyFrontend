@@ -634,8 +634,10 @@ class _GroupPage extends StatelessWidget {
       onOpenFlashcards: () {
         context.push<void>(AppRoutes.groupFlashcards(group.id));
       },
+
       onOpenReports: () {
         context.push<void>(AppRoutes.groupReports(group.id));
+      },
       onOpenResources: () {
         context.push<void>(AppRoutes.groupResources(group.id));
       },
