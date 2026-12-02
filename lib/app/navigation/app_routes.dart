@@ -90,4 +90,8 @@ abstract final class AppRoutes {
   // Ripasso delle flashcard condivise.
   static String groupFlashcardsReview(int groupId) =>
       '${groupFlashcards(groupId)}/review';
+
+  // Documenti condivisi del gruppo.
+  static String groupResources(int groupId) =>
+      '${groupDashboard(groupId)}/resources';
 }

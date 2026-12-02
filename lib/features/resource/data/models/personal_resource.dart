@@ -1,4 +1,3 @@
-
 /*
  * Rappresenta i metadati di un file personale.
  * Corrisponde al ResourceResponse del backend.
@@ -21,19 +20,14 @@ class PersonalResource {
   });
 
   // Converte i metadati ricevuti dal server.
-  factory PersonalResource.fromJson(
-      Map<String, dynamic> json,
-      ) {
+  factory PersonalResource.fromJson(Map<String, dynamic> json) {
     return PersonalResource(
       id: json['id'] as int,
       originalFilename: json['originalFilename'] as String,
       contentType: json['contentType'] as String?,
       sizeBytes: json['sizeBytes'] as int,
       subjectId: json['subjectId'] as int?,
-      createdAt: DateTime.parse(
-        json['createdAt'] as String,
-      ),
+      createdAt: DateTime.parse(json['createdAt'] as String),
     );
   }
 }
-

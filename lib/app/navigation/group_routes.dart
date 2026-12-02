@@ -51,6 +51,11 @@ import '../../features/flashcard/presentation/screens/group_flashcards_screen.da
 import '../../features/flashcard/presentation/screens/group_flashcard_detail_screen.dart';
 import '../../features/flashcard/presentation/screens/group_flashcards_review_page.dart';
 
+// Documenti condivisi.
+import '../../features/resource/data/repositories/group_resources_repository.dart';
+import '../../features/resource/presentation/view_models/group_resources_view_model.dart';
+import '../../features/resource/presentation/screens/group_resources_screen.dart';
+
 abstract final class GroupRoutes {
   static StatefulShellBranch create() {
     return StatefulShellBranch(
@@ -276,6 +281,13 @@ abstract final class GroupRoutes {
                           path: 'plan',
                           builder: (context, state) =>
                               _GroupPlanPage(state: state),
+                        ),
+
+                        // Documenti condivisi del gruppo.
+                        GoRoute(
+                          path: 'resources',
+                          builder: (context, state) =>
+                              _GroupResourcesPage(state: state),
                         ),
 
                         // Elenco autonomo delle sessioni Pomodoro di oggi.
@@ -624,6 +636,8 @@ class _GroupPage extends StatelessWidget {
       },
       onOpenReports: () {
         context.push<void>(AppRoutes.groupReports(group.id));
+      onOpenResources: () {
+        context.push<void>(AppRoutes.groupResources(group.id));
       },
 
       onEdit: viewModel.isSaving || viewModel.isLoading
@@ -758,6 +772,52 @@ class _GroupSessionsPage extends StatelessWidget {
       child: pomodoroList
           ? GroupPomodoroListScreen(group: group)
           : GroupCalendarScreen(group: group),
+    );
+  }
+}
+
+/*
+ * Costruisce la schermata dei documenti di gruppo.
+ *
+ * Recupera il gruppo dal GroupsViewModel condiviso
+ * e crea un ViewModel dedicato ai suoi documenti.
+ */
+class _GroupResourcesPage extends StatelessWidget {
+  final GoRouterState state;
+
+  const _GroupResourcesPage({required this.state});
+
+  @override
+  Widget build(BuildContext context) {
+    final groups = context.watch<GroupsViewModel>();
+
+    final groupId = int.tryParse(state.pathParameters['groupId'] ?? '');
+
+    if (groupId == null || groupId <= 0) {
+      return const _GroupMessage(message: 'Gruppo non disponibile.');
+    }
+
+    final group = groups.findById(groupId);
+
+    if (group == null) {
+      if (groups.isLoading) {
+        return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      }
+
+      return _GroupMessage(
+        message: groups.errorMessage ?? 'Gruppo non disponibile.',
+        onRetry: groups.errorMessage == null ? null : groups.load,
+      );
+    }
+
+    // Ogni gruppo dispone del proprio ViewModel.
+    return ChangeNotifierProvider(
+      key: ValueKey('group_resources_${group.id}'),
+      create: (context) => GroupResourcesViewModel(
+        GroupResourcesRepository(context.read<Dio>()),
+        group.id,
+      )..load(),
+      child: GroupResourcesScreen(group: group),
     );
   }
 }

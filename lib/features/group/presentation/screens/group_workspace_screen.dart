@@ -47,6 +47,7 @@ class GroupWorkspaceScreen extends StatelessWidget {
   final VoidCallback? onLeave;
   final VoidCallback onOpenFlashcards;
   final VoidCallback onOpenReports;
+  final VoidCallback onOpenResources;
 
   const GroupWorkspaceScreen({
     super.key,
@@ -61,6 +62,7 @@ class GroupWorkspaceScreen extends StatelessWidget {
     required this.onOpenPomodoro,
     required this.onOpenFlashcards,
     required this.onOpenReports,
+    required this.onOpenResources,
   });
 
   @override
@@ -217,6 +219,7 @@ class GroupWorkspaceScreen extends StatelessWidget {
           onOpenCalendar: onOpenCalendar,
           onOpenPomodoro: onOpenPomodoro,
           onOpenFlashcards: onOpenFlashcards,
+          onOpenResources: onOpenResources,
           onOpenMembers: () {
             onOpenPage(GroupWorkspacePage.members);
           },

@@ -3,6 +3,13 @@ import 'package:flutter/material.dart';
 import '../../data/models/personal_flashcard.dart';
 import '../view_models/subject_flashcards_view_model.dart';
 
+import 'package:dio/dio.dart';
+import 'package:provider/provider.dart';
+
+import '../../data/repositories/flashcards_repository.dart';
+import '../../data/repositories/lease_repository.dart';
+import 'flashcard_editor.dart';
+
 abstract final class FlashcardActions {
   // Dialog condiviso per creazione e modifica.
   static Future<void> showForm(
@@ -10,6 +17,50 @@ abstract final class FlashcardActions {
     SubjectFlashcardsViewModel viewModel, [
     PersonalFlashcard? card,
   ]) async {
+    // Per una flashcard esistente utilizziamo
+    // l'editor protetto dal lease.
+    if (card != null) {
+      final dio = context.read<Dio>();
+
+      final leaseRepository = LeaseRepository(dio);
+      final cardsRepository = FlashcardsRepository(dio);
+
+      await FlashcardEditor.open(
+        context: context,
+        cardId: card.id,
+        leaseRepository: leaseRepository,
+
+        acquire: () => leaseRepository.acquireOwner(card.id),
+
+        // Recupera la versione più recente dal server.
+        load: () async {
+          final latest = await cardsRepository.getById(card.id);
+
+          if (latest.version == null) {
+            throw const FormatException('Versione della flashcard mancante.');
+          }
+
+          return (
+            question: latest.question,
+            answer: latest.answer,
+            version: latest.version!,
+          );
+        },
+
+        save: (question, answer, version, token) => viewModel.update(
+          card,
+          question,
+          answer,
+          version: version,
+          token: token,
+        ),
+
+        errorText: () => viewModel.actionError,
+      );
+
+      return;
+    }
+
     String question = card?.question ?? '';
     String answer = card?.answer ?? '';
 
@@ -70,9 +121,8 @@ abstract final class FlashcardActions {
 
     if (result == null || !context.mounted) return;
 
-    final success = card == null
-        ? await viewModel.create(result.question, result.answer)
-        : await viewModel.update(card, result.question, result.answer);
+    // La creazione non richiede un lease.
+    final success = await viewModel.create(result.question, result.answer);
 
     if (!success && context.mounted) {
       _showError(context, viewModel);
