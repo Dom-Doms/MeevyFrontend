@@ -116,7 +116,6 @@ class GroupSettings extends StatelessWidget {
           child: ListTile(
             leading: const Icon(Icons.flag_outlined),
             title: const Text('Segnala gruppo'),
-            subtitle: const Text('Invia una segnalazione all’amministrazione'),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.push(AppRoutes.reportGroup(group.id)),
           ),
